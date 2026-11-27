@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noEmit": true,
+
+    // Node runs the .ts files directly by stripping the types,
+    // so only TypeScript syntax that can simply be erased is allowed
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
