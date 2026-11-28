@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node src/main.ts",
-    "dev": "node --watch src/main.ts",
-    "typecheck": "tsc --noEmit"
+    "start_receiver": "node src/receiverIndex.ts",
+    "start_penalty": "node src/penaltyIndex.ts",
+    "dev": "node --watch src/receiverIndex.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "engines": {
     "node": ">=24"
