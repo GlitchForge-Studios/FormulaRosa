@@ -1,4 +1,4 @@
-﻿import type { SQLInputValue } from 'node:sqlite';
+﻿import type {SQLInputValue} from 'node:sqlite';
 
 type Operator = '=' | '!=' | '<>' | '>' | '<' | '>=' | '<=' | 'LIKE';
 
@@ -10,7 +10,8 @@ export function select(
     distinct: boolean = false
 ): Query {
     return {
-        query: `SELECT ${distinct ? 'DISTINCT ' : ''}${columns.join(', ')} FROM ${table}`,
+        query: `SELECT ${distinct ? 'DISTINCT ' : ''}${columns.join(', ')}
+                FROM ${table}`,
         params: []
     };
 }
@@ -81,5 +82,65 @@ export function orderBy(
     return {
         query: `${query.query} ORDER BY ${columns.join(', ')} ${direction}`,
         params: [...query.params]
+    };
+}
+
+export function createTable(
+    table: string,
+    columns: TableColumn[]
+): Query {
+
+    const definitions: string[] = [];
+
+    for (const column of columns) {
+        let definition = `${column.name} ${column.dataType}`;
+
+        if (column.primaryKey) {
+            definition += ' PRIMARY KEY';
+        }
+
+        if (column.nullable === false) {
+            definition += ' NOT NULL';
+        }
+
+        if (column.defaultValue !== undefined) {
+            definition += ` DEFAULT ${column.defaultValue}`;
+        }
+
+        if (column.references) {
+            definition += ` REFERENCES ${column.references.table}(${column.references.column})`;
+
+            if (column.references.onDelete) {
+                definition += ` ON DELETE ${column.references.onDelete}`;
+            }
+        }
+
+        definitions.push(definition);
+    }
+
+    return {
+        query: `CREATE TABLE IF NOT EXISTS ${table}
+                (
+                    ${definitions.join(', ')}
+                )`,
+        params: []
+    };
+}
+
+export function insert(
+    table: string,
+    row: Record<string, SQLInputValue>
+): Query {
+    const columns = Object.keys(row);
+
+    if (columns.length === 0) {
+        throw new Error(`insert into ${table}: no columns given`);
+    }
+
+    const placeholders = columns.map(() => '?').join(', ');
+
+    return {
+        query: `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`,
+        params: Object.values(row)
     };
 }

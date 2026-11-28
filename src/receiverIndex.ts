@@ -1,19 +1,17 @@
-import { select, where, orderBy } from './database/QueryBuilder.ts';
-import { execute, executeFirst } from './database/Execute.ts';
+import { UdpReceiver } from './udp/UdpReceiver.ts';
+import { PacketProcessor } from './udp/PacketProcessor.ts';
+import {databaseInitialize} from "./database/Database.ts";
 
-const lastRace = executeFirst<{ session_uid: string; track_name: string; session_type: string }>(
-    orderBy(select('races', ['session_uid', 'track_name', 'session_type', 'created_at']), ['created_at'], 'DESC')
-);
+startup();
 
-console.log('Laatste race:', lastRace);
+function startup() {
 
-if (lastRace) {
-    const results = execute(
-        orderBy(
-            where(select('race_results', ['position', 'driver_name', 'team_name', 'points']), 'session_uid', lastRace.session_uid),
-            ['position']
-        )
-    );
+    databaseInitialize();
 
-    console.table(results);
+    const udpReceiver = new UdpReceiver(new PacketProcessor());
+    udpReceiver.setup();
+
+    process.on('SIGINT', () => {
+        udpReceiver.stop();
+    });
 }
