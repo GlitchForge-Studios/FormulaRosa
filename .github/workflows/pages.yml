@@ -38,11 +38,16 @@ jobs:
           cp -r dashboard/js _site/
           cp -r json _site/
 
+      # Eigen naam per poging: bij "Re-run jobs" blijft het artifact van de vorige poging
+      # in dezelfde run staan, en dan vindt deploy-pages er anders twee met dezelfde naam.
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
 
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
