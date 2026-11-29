@@ -8,7 +8,8 @@
     "start_penalty": "node src/penaltyIndex.ts",
     "dev": "node --watch src/receiverIndex.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "dashboard": "node dashboard/dev-server.ts"
   },
   "engines": {
     "node": ">=24"
