@@ -4,7 +4,47 @@
     "file": "melbourne.json"
   },
   {
+    "track_name": "Shanghai",
+    "file": "shanghai.json"
+  },
+  {
+    "track_name": "Suzuka",
+    "file": "suzuka.json"
+  },
+  {
+    "track_name": "Sakhir",
+    "file": "sakhir.json"
+  },
+  {
+    "track_name": "Jeddah",
+    "file": "jeddah.json"
+  },
+  {
+    "track_name": "Miami",
+    "file": "miami.json"
+  },
+  {
+    "track_name": "Imola",
+    "file": "imola.json"
+  },
+  {
+    "track_name": "Monaco",
+    "file": "monaco.json"
+  },
+  {
+    "track_name": "Catalunya",
+    "file": "catalunya.json"
+  },
+  {
+    "track_name": "Montreal",
+    "file": "montreal.json"
+  },
+  {
     "track_name": "Austria",
     "file": "austria.json"
+  },
+  {
+    "track_name": "Silverstone",
+    "file": "silverstone.json"
   }
 ]
