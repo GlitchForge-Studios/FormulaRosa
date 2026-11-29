@@ -1,0 +1,278 @@
+/* FormulaRosa dashboard: ontwerp-tokens van het nieuwe ontwerp, look & feel van GoData */
+
+:root {
+    --bg: #0B0E14;
+    --card: #10141C;
+    --card-2: #151821;
+    --line: #232734;
+    --fg: #F1F5F9;
+    --muted: #94A3B8;
+    --faint: #5B6475;
+    --blue: #0090D0;
+    --blue-soft: rgba(0, 144, 208, 0.12);
+    --purple: #A855F7;
+    --green: #34D399;
+    --red: #F87171;
+    --font-display: 'Rajdhani', 'Arial Narrow', sans-serif;
+    --font-body: 'Titillium Web', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-x: hidden;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+    body { padding-bottom: 40px; }
+}
+
+/* ---------- Typografie (GoData: Rajdhani zwaar en schuin voor koppen) ---------- */
+
+h1, h2, h3, .font-header {
+    font-family: var(--font-display);
+    line-height: 1.05;
+}
+h1, h2 { font-weight: 900; font-style: italic; }
+h3 { font-weight: 700; }
+
+.font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ---------- Schuine hoeken (GoData corner-cut) ---------- */
+
+.corner-cut {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+.corner-cut-sm {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+
+/* ---------- Kaarten ---------- */
+
+.f2-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+}
+.f2-card-2 {
+    position: relative;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+}
+.f2-interactive {
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.f2-interactive:hover {
+    border-color: var(--blue);
+    background-color: #131823;
+}
+
+/* Groot schuin nummer op de achtergrond van een kaart (GoData watermark) */
+.watermark {
+    position: absolute;
+    right: -4px;
+    bottom: -22px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: 84px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.04);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ---------- Labels en koppen ---------- */
+
+.eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blue);
+}
+.chip {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--blue-soft);
+    border: 1px solid rgba(0, 144, 208, 0.4);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue);
+}
+.label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+/* Kop met een lijn erachter (GoData section-heading) */
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+/* ---------- Navigatie ---------- */
+
+.nav-desktop {
+    padding: 8px 20px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+.nav-desktop:hover { color: #fff; }
+.nav-desktop.is-active { background: var(--blue); color: #fff; }
+
+.nav-mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+}
+.nav-mobile.is-active { color: var(--blue); background: rgba(0, 144, 208, 0.1); }
+
+/* Schakelaar met twee of drie knoppen (Drivers/Teams, Qualifying/Sprint/Feature) */
+.segmented {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+}
+.segmented button {
+    padding: 8px 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+.segmented button:hover:not(:disabled) { color: #fff; }
+.segmented button.is-active { background: var(--blue); color: #fff; }
+.segmented button:disabled { color: #2f3544; cursor: not-allowed; }
+
+.icon-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.icon-btn:hover { background: var(--blue); }
+
+/* ---------- Badges (GoData positionBadge) ---------- */
+
+.badge {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+}
+.badge.wide { width: 34px; }
+.b1 { background: var(--blue); color: #fff; font-weight: 900; }
+.b3 { background: rgba(0, 144, 208, 0.3); color: #fff; border: 1px solid rgba(0, 144, 208, 0.5); }
+.b10 { background: var(--line); color: #fff; }
+.bx { background: rgba(248, 113, 113, 0.1); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.25); }
+.bo { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); }
+
+.delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+}
+.delta.up { color: var(--green); background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.25); }
+.delta.down { color: var(--red); background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.25); }
+.delta.flat { color: var(--faint); background: var(--card-2); border: 1px solid var(--line); font-weight: 600; }
+
+.tag {
+    display: inline-block;
+    padding: 1px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+.tag.bad { background: rgba(248, 113, 113, 0.1); color: var(--red); }
+
+/* ---------- Grafieken (GoData: lijn uitlichten bij hover) ---------- */
+
+.chart-series { transition: opacity 0.18s ease, stroke-width 0.18s ease; }
+.chart-wrap.has-hover .chart-series:not(.is-hovered) { opacity: 0.12; }
+.chart-wrap.has-hover .chart-series.is-hovered polyline:last-of-type { stroke-width: 3.5; }
+
+/* ---------- Scrollbalk (GoData) ---------- */
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #15151e; }
+::-webkit-scrollbar-thumb { background: #2d2d38; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--blue); }
