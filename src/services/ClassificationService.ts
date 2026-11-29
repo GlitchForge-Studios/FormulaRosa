@@ -80,7 +80,15 @@ export class ClassificationService {
         for (let classification of payload.classifications) {
             const raceResultId = this.#classificationRepository.saveRaceResult(classification);
             this.#classificationRepository.saveTireStints(raceResultId, classification.tyreStints);
+
+            if (classification.penaltiesTime <= 0) {
+                continue;
+            }
+
+            this.#classificationRepository.savePenalties(classification)
         }
+
+        console.log(`parsed results for ${payload.session.track_name}:  ${payload.session.session_type}`);
     }
 
     #parsePayload(msg: Buffer, session: ClassificationSession, participants: Participant[]): FinalClassificationPacket {

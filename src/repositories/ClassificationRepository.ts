@@ -41,5 +41,18 @@ export class ClassificationRepository {
         });
     }
 
+    public savePenalties(classification: FinalClassification ) {
+        executeRun(insert( 'penalties',
+            {
+                race_number: classification.race_number,
+                driver_name: classification.driver_name,
+                seconds: 5,
+                origin_session_uuid: classification.session_uuid,
+                applied_session_uuid: null,
+                applied_at: null
+            }
+        ))
+    }
+
 
 }
