@@ -3,7 +3,7 @@
     "driver_number": 5,
     "driver_name": "GOETHE",
     "team_name": "MP Motorsport",
-    "points": 28
+    "points": 39
   },
   {
     "driver_number": 20,
@@ -21,7 +21,7 @@
     "driver_number": 24,
     "driver_name": "BENNETT",
     "team_name": "Van Amersfoort Racing",
-    "points": 12
+    "points": 14
   },
   {
     "driver_number": 14,
@@ -30,9 +30,21 @@
     "points": 10
   },
   {
+    "driver_number": 10,
+    "driver_name": "MINÌ",
+    "team_name": "PREMA Racing",
+    "points": 8
+  },
+  {
     "driver_number": 15,
     "driver_name": "MIYATA",
     "team_name": "ART Grand Prix",
+    "points": 8
+  },
+  {
+    "driver_number": 25,
+    "driver_name": "VILLAGÓMEZ",
+    "team_name": "Van Amersfoort Racing",
     "points": 8
   },
   {
@@ -42,21 +54,33 @@
     "points": 6
   },
   {
-    "driver_number": 25,
-    "driver_name": "VILLAGÓMEZ",
-    "team_name": "Van Amersfoort Racing",
-    "points": 4
+    "driver_number": 17,
+    "driver_name": "DUNNE",
+    "team_name": "Rodin Motorsport",
+    "points": 6
+  },
+  {
+    "driver_number": 4,
+    "driver_name": "LINDBLAD",
+    "team_name": "Campos Racing",
+    "points": 5
   },
   {
     "driver_number": 6,
     "driver_name": "VERSCHOOR",
     "team_name": "MP Motorsport",
-    "points": 2
+    "points": 5
   },
   {
     "driver_number": 7,
     "driver_name": "BROWNING",
     "team_name": "Hitech Pulse-Eight",
+    "points": 1
+  },
+  {
+    "driver_number": 23,
+    "driver_name": "ESTERSON",
+    "team_name": "Trident",
     "points": 1
   },
   {
@@ -68,12 +92,6 @@
   {
     "driver_number": 3,
     "driver_name": "MARTÍ",
-    "team_name": "Campos Racing",
-    "points": 0
-  },
-  {
-    "driver_number": 4,
-    "driver_name": "LINDBLAD",
     "team_name": "Campos Racing",
     "points": 0
   },
@@ -90,12 +108,6 @@
     "points": 0
   },
   {
-    "driver_number": 10,
-    "driver_name": "MINÌ",
-    "team_name": "PREMA Racing",
-    "points": 0
-  },
-  {
     "driver_number": 11,
     "driver_name": "CRAWFORD",
     "team_name": "DAMS Lucas Oil",
@@ -108,12 +120,6 @@
     "points": 0
   },
   {
-    "driver_number": 17,
-    "driver_name": "DUNNE",
-    "team_name": "Rodin Motorsport",
-    "points": 0
-  },
-  {
     "driver_number": 21,
     "driver_name": "SHIELDS",
     "team_name": "AIX Racing",
@@ -122,12 +128,6 @@
   {
     "driver_number": 22,
     "driver_name": "MEGUETOUNIF",
-    "team_name": "Trident",
-    "points": 0
-  },
-  {
-    "driver_number": 23,
-    "driver_name": "ESTERSON",
     "team_name": "Trident",
     "points": 0
   }
