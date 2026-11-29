@@ -7,7 +7,7 @@ export interface PacketHeader {
     gameMinor: number;
     packetVersion: number;
     packetId: number;
-    sessionUid: bigint;
+    sessionUid: string;
     playerCarIndex: number;
 }
 
@@ -19,7 +19,7 @@ export function parseHeader(msg: Buffer): PacketHeader {
         gameMinor: msg.readUInt8(4),
         packetVersion: msg.readUInt8(5),
         packetId: msg.readUInt8(6),
-        sessionUid: msg.readBigUInt64LE(7),
+        sessionUid: msg.readBigUInt64LE(7).toString(),
         playerCarIndex: msg.readUInt8(27),
     };
 }

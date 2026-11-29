@@ -2,14 +2,16 @@
 import { parseSession } from '../parsers/SessionParser.ts';
 import {parseParticipants, type Participant} from "../parsers/ParticipantParser.ts";
 import {ClassificationService} from "../services/ClassificationService.ts";
+import {ResultService} from "../services/ResultService.ts";
 
 export class PacketProcessor {
 
     #currentSessionType: string = 'Unknown';
     #currentTrackId: number = -1;
     #participants: Participant[] = [];
-    #participantsSessionUid: bigint | null = null;
+    #participantsSessionUid: string | null = null;
     #classificationService: ClassificationService = new ClassificationService();
+    #resultService = new ResultService();
 
 
     public handle(msg: Buffer): void {
@@ -48,9 +50,7 @@ export class PacketProcessor {
         this.#currentTrackId = session.trackId;
     }
 
-    // Alleen de eerste (niet-lege) deelnemerslijst per sessie bewaren, net als in GoData.
-    // Aan het eind van de race meldt de game minder actieve auto's, en dan zou de speler wegvallen.
-    #handleParticipants(sessionUid: bigint, payload: Buffer): void {
+    #handleParticipants(sessionUid: string, payload: Buffer): void {
         if (sessionUid === this.#participantsSessionUid) {
             return;
         }
@@ -65,7 +65,7 @@ export class PacketProcessor {
         this.#participantsSessionUid = sessionUid;
     }
 
-    #handleClassification(sessionUid: bigint, payload: Buffer): void {
+    #handleClassification(sessionUid: string, payload: Buffer): void {
         if (this.#currentTrackId < 0) {
             return;
         }
@@ -78,6 +78,7 @@ export class PacketProcessor {
             return;
         }
 
-        this.#classificationService.saveClassification(sessionUid, payload, this.#currentTrackId, this.#currentSessionType, this.#participants)
+        this.#classificationService.saveClassification(sessionUid, payload, this.#currentTrackId, this.#currentSessionType, this.#participants);
+        this.#resultService.handle(sessionUid);
     }
 }

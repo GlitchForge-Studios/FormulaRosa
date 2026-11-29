@@ -1,4 +1,4 @@
-﻿import type {ClassificationSession, FinalClassification, TyreStint} from "../services/ClassificationService.ts";
+﻿import type {ClassificationSession, FinalClassification, TyreStint} from "../types/ClassificationTypes.ts";
 import {insert} from "../database/QueryBuilder.ts";
 import {executeRun} from "../database/Execute.ts";
 

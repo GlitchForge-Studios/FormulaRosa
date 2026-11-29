@@ -1,5 +1,3 @@
-// Overgenomen uit GoData (telemetry/names.go en telemetry/format.go)
-
 export function getResultStatusName(status: number): string {
     switch (status) {
         case 0:
@@ -46,7 +44,6 @@ export function getCompoundName(visual: number): string {
     }
 }
 
-// 103337 → "1:43.337", 0 → "-"
 export function formatLapTime(ms: number): string {
     if (ms === 0) {
         return '-';
@@ -58,7 +55,6 @@ export function formatLapTime(ms: number): string {
     return `${minutes}:${pad(seconds, 2)}.${pad(ms % 1000, 3)}`;
 }
 
-// 2112.345 → "35:12.345", 3723.456 → "1:02:03.456", 0 → "-"
 export function formatRaceTime(seconds: number): string {
     if (seconds <= 0) {
         return '-';
@@ -74,6 +70,36 @@ export function formatRaceTime(seconds: number): string {
     }
 
     return `${Math.floor(whole / 60)}:${pad(whole % 60, 2)}.${pad(ms, 3)}`;
+}
+
+export function parseRaceTime(time: string): number | null {
+    const parts = time.split(':');
+
+    if (parts.length < 2 || parts.length > 3) {
+        return null;
+    }
+
+    const seconds = Number(parts[parts.length - 1]);
+
+    if (Number.isNaN(seconds)) {
+        return null;
+    }
+
+    let total = Math.round(seconds * 1000);
+    let multiplier = 60_000;
+
+    for (let i = parts.length - 2; i >= 0; i--) {
+        const value = Number(parts[i]);
+
+        if (!Number.isInteger(value)) {
+            return null;
+        }
+
+        total += value * multiplier;
+        multiplier *= 60;
+    }
+
+    return total;
 }
 
 function pad(value: number, length: number): string {

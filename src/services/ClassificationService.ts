@@ -3,58 +3,14 @@ import {ClassificationRepository} from "../repositories/ClassificationRepository
 import {getTrackNameById} from "../parsers/TrackParser.ts";
 import {getTeamNameById} from "../parsers/TeamParser.ts";
 import {formatLapTime, formatRaceTime, getCompoundName, getResultStatusName} from "../parsers/ResultParser.ts";
-
-export interface FinalClassificationPacket {
-    session: ClassificationSession;
-    numCars: number;
-    classifications: FinalClassification[];
-}
-
-export interface ClassificationSession {
-    session_uuid: string;
-    track_name: string;
-    track_id: number;
-    session_type: string;
-}
-
-
-export interface FinalClassification {
-    session_uuid: string;
-    race_number: number;
-    driver_name: string;
-    team_name: string;
-    status: string;
-    best_lap_time: string;
-    total_race_time: string;
-    position: number;
-    numLaps: number;
-    gridPosition: number;
-    points: number;
-    numPitStops: number;
-    resultStatus: number;
-    resultReason: number;
-    bestLapTimeInMS: number;
-    totalRaceTime: number;
-    penaltiesTime: number;
-    numPenalties: number;
-    numTyreStints: number;
-    tyreStints: TyreStint[];
-}
-
-
-export interface TyreStint {
-    compound: string;
-    compoundActual: number;
-    compoundVisual: number;
-    endLap: number;
-}
+import type {ClassificationSession, FinalClassification, FinalClassificationPacket} from "../types/ClassificationTypes.ts";
 
 export class ClassificationService {
 
-    #lastSessionId: bigint | null = null;
+    #lastSessionId: string | null = null;
     #classificationRepository: ClassificationRepository = new ClassificationRepository();
 
-    public saveClassification(sessionUid: bigint, payload: Buffer, currentTrackId: number, currentSessionType: string, participants: Participant[]) {
+    public saveClassification(sessionUid: string, payload: Buffer, currentTrackId: number, currentSessionType: string, participants: Participant[]) {
 
         if (sessionUid === this.#lastSessionId)
         {
@@ -63,7 +19,7 @@ export class ClassificationService {
 
 
         const formattedPayload = this.#parsePayload(payload, {
-            session_uuid: sessionUid.toString(),
+            session_uuid: sessionUid,
             track_name: getTrackNameById(currentTrackId) ?? 'Unknown',
             track_id: currentTrackId,
             session_type: currentSessionType,
@@ -81,7 +37,9 @@ export class ClassificationService {
             const raceResultId = this.#classificationRepository.saveRaceResult(classification);
             this.#classificationRepository.saveTireStints(raceResultId, classification.tyreStints);
 
-            if (classification.penaltiesTime <= 0) {
+            const isRaceOrSprint = payload.session.session_type === 'Race' || payload.session.session_type === 'Sprint';
+
+            if (!isRaceOrSprint || classification.penaltiesTime <= 0 || classification.status === 'finished') {
                 continue;
             }
 

@@ -1,8 +1,5 @@
-import {execute} from "./database/Execute.ts";
-import {orderBy, select, where} from "./database/QueryBuilder.ts";
+import {ResultService} from "./services/ResultService.ts";
 
-const data = execute(
-    orderBy(where(select('sessions'), 'track_name', 'Melbourne'), ['track_name'])
-)
+const resultRepository: ResultService = new ResultService();
 
-console.log(data)
+resultRepository.handle('16391707607819620139');

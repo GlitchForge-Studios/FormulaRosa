@@ -40,6 +40,16 @@ export function where(
     };
 }
 
+export function whereNull(
+    query: Query,
+    column: string
+): Query {
+    return {
+        query: `${query.query} WHERE ${column} IS NULL`,
+        params: [...query.params]
+    };
+}
+
 export function and(
     query: Query,
     column: string,
