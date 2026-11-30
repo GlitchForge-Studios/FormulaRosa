@@ -3,62 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>FormulaRosa · F2 Telemetry Hub</title>
-    <meta name="description" content="Kampioenschap en race-uitslagen van onze F2-competitie.">
-    <meta name="theme-color" content="#0B0E14">
+    <title>FormulaRosa · F2 League</title>
+    <meta name="description" content="Kampioenschap en race-uitslagen van de FormulaRosa F2 League, seizoen 2026.">
+    <meta name="theme-color" content="#070C16">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;900&family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#0090D0] selection:text-white">
 
-    <!-- Header -->
-    <header class="sticky top-0 z-40 bg-[#0B0E14]/95 backdrop-blur-md border-b border-[#232734]">
-        <div class="max-w-[1160px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-40 bg-[#070C16]/95 backdrop-blur-md border-b border-[#1E2E4A]">
+        <div class="tricolore"></div>
+        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
 
             <button type="button" data-nav="championship" class="flex items-center gap-3 text-left cursor-pointer">
-                <div class="w-9 h-9 bg-[#0090D0] corner-cut-sm flex items-center justify-center font-header italic font-black text-xl text-white tracking-tight">
-                    FR
-                </div>
+                <div class="w-9 h-9 bg-gradient-to-br from-[#38BDF8] to-[#0090D0] cut-sm flex items-center justify-center display-xl text-xl text-white">FR</div>
                 <div>
-                    <div class="font-header italic font-black text-2xl sm:text-[28px] uppercase tracking-tight leading-none">
-                        Formula<span class="text-[#0090D0]">Rosa</span>
+                    <div class="display-xl text-2xl sm:text-[26px] uppercase tracking-tight">
+                        Formula<span class="accent">Rosa</span>
                     </div>
-                    <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#5B6475] mt-0.5">
-                        F2 Private League · Seizoen 2026
-                    </div>
+                    <div class="label mt-0.5">F2 League · Seizoen 2026</div>
                 </div>
             </button>
 
-            <nav class="hidden lg:flex items-center gap-1.5 bg-[#10141C] p-1 border border-[#232734] corner-cut-sm" aria-label="Hoofdnavigatie">
+            <nav class="hidden lg:flex items-center gap-1.5 bg-[#0E1624] p-1 border border-[#1E2E4A] cut-sm" aria-label="Hoofdnavigatie">
                 <button type="button" data-nav="championship" data-nav-item="championship" class="nav-desktop">Standen</button>
                 <button type="button" data-nav="weekend" data-nav-item="weekend" class="nav-desktop">Weekenden</button>
                 <button type="button" data-nav="driver" data-nav-item="driver" class="nav-desktop">Coureurs</button>
             </nav>
 
-            <div class="flex items-center gap-2 px-3 py-1.5 bg-[#10141C] border border-[#232734] corner-cut-sm">
-                <span class="w-2 h-2 bg-[#34D399]"></span>
-                <span class="font-mono-num text-[11px] font-semibold text-[#CBD5E1]">UDP 20777 · <span id="headerRound" class="text-[#0090D0]">R--</span></span>
-            </div>
+            <!-- Geen "live"-indicator: de pagina toont de stand na de laatst opgeslagen sessie -->
+            <button type="button" id="headerLatest" data-nav="weekend"
+                class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[#0E1624] border border-[#1E2E4A] hover:border-[#38BDF8] cut-sm cursor-pointer">
+                <span class="label">Laatste ronde</span>
+                <span id="headerRound" class="mono text-[11px] font-bold accent">-</span>
+            </button>
         </div>
     </header>
 
-    <!-- Inhoud, gevuld door js/app.js -->
-    <main id="appViewport" class="flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-6 pt-6 pb-8">
-        <div class="f2-card corner-cut p-6 text-[#94A3B8]">Data laden…</div>
+    <main id="appViewport" class="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-6 pb-8">
+        <div class="card cut p-6 mono text-sm text-[#A9B6C9]">Uitslagen laden…</div>
     </main>
 
-    <!-- Mobiele navigatie onderin -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-[#10141C] border-t border-[#232734] pb-[env(safe-area-inset-bottom,0px)]" aria-label="Mobiele navigatie">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-[#0E1624] border-t border-[#1E2E4A] pb-[env(safe-area-inset-bottom,0px)]" aria-label="Mobiele navigatie">
         <div class="grid grid-cols-3 h-16">
             <button type="button" data-nav="championship" data-nav-item="championship" class="nav-mobile">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 <span>Standen</span>
             </button>
-            <button type="button" data-nav="weekend" data-nav-item="weekend" class="nav-mobile border-x border-[#232734]">
+            <button type="button" data-nav="weekend" data-nav-item="weekend" class="nav-mobile border-x border-[#1E2E4A]">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
                 <span>Weekenden</span>
             </button>

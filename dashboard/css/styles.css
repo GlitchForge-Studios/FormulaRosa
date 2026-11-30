@@ -1,20 +1,27 @@
-/* FormulaRosa dashboard: ontwerp-tokens van het nieuwe ontwerp, look & feel van GoData */
+/* FormulaRosa dashboard: broadcast-ontwerp
+   Kleurrollen:
+   - --blue  (#0090D0) alleen voor vlakken: actieve knop, P1-badge, balken
+   - --sky   (#38BDF8) alleen voor tekst en cijfers als accent
+   - --bad   rood alleen voor slecht nieuws: DNF en positieverlies
+   - teamkleuren en bandkleuren zijn data, geen interface */
 
 :root {
-    --bg: #0B0E14;
-    --card: #10141C;
-    --card-2: #151821;
-    --line: #232734;
+    --bg: #070C16;
+    --card: #0E1624;
+    --card-2: #142035;
+    --row-alt: #111B2C;
+    --line: #1E2E4A;
     --fg: #F1F5F9;
-    --muted: #94A3B8;
-    --faint: #5B6475;
+    --muted: #A9B6C9;
+    --faint: #8B9AB3;
     --blue: #0090D0;
-    --blue-soft: rgba(0, 144, 208, 0.12);
+    --sky: #38BDF8;
     --purple: #A855F7;
     --green: #34D399;
-    --red: #F87171;
-    --font-display: 'Rajdhani', 'Arial Narrow', sans-serif;
-    --font-body: 'Titillium Web', 'Segoe UI', sans-serif;
+    --bad: #FF5A52;
+    --tricolore-red: #E10600;
+    --font-display: 'Chakra Petch', 'Arial Narrow', sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
     color-scheme: dark;
 }
@@ -24,129 +31,147 @@
 body {
     margin: 0;
     background-color: var(--bg);
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-    background-size: 40px 40px;
+    /* Alleen een rustige gloed bovenin, geen patroon over de hele pagina */
+    background-image: radial-gradient(ellipse 90% 40% at 50% -12%, rgba(0, 144, 208, 0.18), transparent 65%);
+    background-repeat: no-repeat;
     color: var(--fg);
     font-family: var(--font-body);
-    font-size: 15px;
-    line-height: 1.55;
+    font-size: 14.5px;
+    line-height: 1.5;
     overflow-x: hidden;
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 1024px) {
-    body { padding-bottom: 40px; }
+    body { padding-bottom: 44px; }
 }
 
-/* ---------- Typografie (GoData: Rajdhani zwaar en schuin voor koppen) ---------- */
-
-h1, h2, h3, .font-header {
-    font-family: var(--font-display);
-    line-height: 1.05;
+/* Driekleurige balk bovenin de header */
+.tricolore {
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue) 0 52%, var(--sky) 52% 84%, var(--tricolore-red) 84% 100%);
 }
-h1, h2 { font-weight: 900; font-style: italic; }
+
+/* ---------- Typografie ----------
+   Cursief alleen voor grote koppen en grote totalen, de rest rechtop */
+
+h1, h2, h3 { margin: 0; font-family: var(--font-display); line-height: 1.02; }
+h1 { font-weight: 700; font-style: italic; letter-spacing: -0.01em; text-transform: uppercase; }
+h2 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
 h3 { font-weight: 700; }
 
-.font-mono-num {
+.display-xl {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.95;
+}
+.f2-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+}
+.mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
 }
 .tabular { font-variant-numeric: tabular-nums; }
 
-/* ---------- Schuine hoeken (GoData corner-cut) ---------- */
-
-.corner-cut {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-}
-.corner-cut-sm {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
-}
-
-/* ---------- Kaarten ---------- */
-
-.f2-card {
-    position: relative;
-    background: var(--card);
-    border: 1px solid var(--line);
-}
-.f2-card-2 {
-    position: relative;
-    background: var(--card-2);
-    border: 1px solid var(--line);
-}
-.f2-interactive {
-    cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-.f2-interactive:hover {
-    border-color: var(--blue);
-    background-color: #131823;
-}
-
-/* Groot schuin nummer op de achtergrond van een kaart (GoData watermark) */
-.watermark {
-    position: absolute;
-    right: -4px;
-    bottom: -22px;
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-style: italic;
-    font-size: 84px;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.04);
-    pointer-events: none;
-    user-select: none;
-}
-
-/* ---------- Labels en koppen ---------- */
-
-.eyebrow {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--blue);
-}
-.chip {
-    display: inline-block;
-    padding: 6px 12px;
-    background: var(--blue-soft);
-    border: 1px solid rgba(0, 144, 208, 0.4);
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--blue);
-}
 .label {
-    font-size: 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--faint);
 }
+.accent { color: var(--sky); }
 
-/* Kop met een lijn erachter (GoData section-heading) */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: rgba(0, 144, 208, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sky);
+}
+
 .section-heading {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     font-family: var(--font-display);
-    font-weight: 900;
-    font-style: italic;
-    font-size: 15px;
-    letter-spacing: 0.16em;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--muted);
+}
+.section-heading::before {
+    content: '';
+    width: 10px;
+    height: 14px;
+    background: linear-gradient(180deg, var(--sky), var(--blue));
+    transform: skewX(-18deg);
+    flex-shrink: 0;
 }
 .section-heading::after {
     content: '';
     flex: 1;
     height: 1px;
     background: var(--line);
+}
+
+/* ---------- Schuine hoeken ---------- */
+
+.cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+.cut-dual { clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.cut-sm { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+
+/* ---------- Kaarten ---------- */
+
+.card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+}
+.card-2 {
+    position: relative;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+}
+.interactive {
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.interactive:hover {
+    border-color: var(--sky);
+    background-color: #132036;
+}
+
+/* Alleen op "hero"-plekken: P1-kaart, weekendkop, coureurkop */
+.speed-stripes {
+    background-image: repeating-linear-gradient(-54deg, rgba(56, 189, 248, 0.035) 0 2px, transparent 2px 11px);
+}
+.watermark {
+    position: absolute;
+    right: 6px;
+    bottom: -16px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-style: italic;
+    font-size: 112px;
+    line-height: 0.9;
+    color: rgba(56, 189, 248, 0.06);
+    pointer-events: none;
+    user-select: none;
 }
 
 /* ---------- Navigatie ---------- */
@@ -161,9 +186,9 @@ h3 { font-weight: 700; }
     color: var(--muted);
     cursor: pointer;
     transition: color 0.15s ease, background-color 0.15s ease;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
 }
-.nav-desktop:hover { color: #fff; }
+.nav-desktop:hover { color: #fff; background: rgba(56, 189, 248, 0.08); }
 .nav-desktop.is-active { background: var(--blue); color: #fff; }
 
 .nav-mobile {
@@ -175,14 +200,13 @@ h3 { font-weight: 700; }
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 12px;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
 }
-.nav-mobile.is-active { color: var(--blue); background: rgba(0, 144, 208, 0.1); }
+.nav-mobile.is-active { color: var(--sky); background: rgba(0, 144, 208, 0.14); }
 
-/* Schakelaar met twee of drie knoppen (Drivers/Teams, Qualifying/Sprint/Feature) */
 .segmented {
     display: grid;
     gap: 4px;
@@ -191,19 +215,20 @@ h3 { font-weight: 700; }
     border: 1px solid var(--line);
 }
 .segmented button {
-    padding: 8px 0;
+    padding: 8px 10px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.15em;
+    font-size: 13.5px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+    transition: color 0.15s ease, background-color 0.15s ease;
 }
 .segmented button:hover:not(:disabled) { color: #fff; }
 .segmented button.is-active { background: var(--blue); color: #fff; }
-.segmented button:disabled { color: #2f3544; cursor: not-allowed; }
+.segmented button:disabled { color: #3A4A63; cursor: not-allowed; }
 
 .icon-btn {
     width: 44px;
@@ -218,13 +243,31 @@ h3 { font-weight: 700; }
     cursor: pointer;
     transition: background-color 0.15s ease;
 }
-.icon-btn:hover { background: var(--blue); }
+.icon-btn:hover { background: var(--blue); color: #fff; }
 
-/* ---------- Badges (GoData positionBadge) ---------- */
+/* ---------- Teamlabel ---------- */
+
+.team-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 18px;
+    padding: 0 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #070C16;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%);
+    flex-shrink: 0;
+}
+
+/* ---------- Badges en delta's ---------- */
 
 .badge {
     width: 26px;
-    height: 26px;
+    height: 25px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -234,11 +277,11 @@ h3 { font-weight: 700; }
     font-variant-numeric: tabular-nums;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
 }
-.badge.wide { width: 34px; }
-.b1 { background: var(--blue); color: #fff; font-weight: 900; }
-.b3 { background: rgba(0, 144, 208, 0.3); color: #fff; border: 1px solid rgba(0, 144, 208, 0.5); }
+.badge.wide { width: 35px; }
+.b1 { background: var(--blue); color: #fff; }
+.b3 { background: rgba(56, 189, 248, 0.22); color: #fff; border: 1px solid rgba(56, 189, 248, 0.55); }
 .b10 { background: var(--line); color: #fff; }
-.bx { background: rgba(248, 113, 113, 0.1); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.25); }
+.bx { background: rgba(255, 90, 82, 0.14); color: var(--bad); border: 1px solid rgba(255, 90, 82, 0.4); }
 .bo { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); }
 
 .delta {
@@ -247,32 +290,127 @@ h3 { font-weight: 700; }
     gap: 2px;
     padding: 1px 6px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%);
 }
-.delta.up { color: var(--green); background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.25); }
-.delta.down { color: var(--red); background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.25); }
-.delta.flat { color: var(--faint); background: var(--card-2); border: 1px solid var(--line); font-weight: 600; }
+.delta.up { color: var(--green); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); }
+.delta.down { color: var(--bad); background: rgba(255, 90, 82, 0.12); border: 1px solid rgba(255, 90, 82, 0.35); }
+.delta.flat { color: var(--faint); background: var(--card-2); border: 1px solid var(--line); }
 
-.tag {
+.tag-bad {
     display: inline-block;
-    padding: 1px 8px;
-    font-size: 10px;
+    padding: 1px 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    color: var(--bad);
+    background: rgba(255, 90, 82, 0.12);
+    border: 1px solid rgba(255, 90, 82, 0.35);
 }
-.tag.bad { background: rgba(248, 113, 113, 0.1); color: var(--red); }
+.fastest { color: var(--purple); font-weight: 700; }
 
-/* ---------- Grafieken (GoData: lijn uitlichten bij hover) ---------- */
+/* ---------- Timing tower (uitslag op desktop) ---------- */
 
-.chart-series { transition: opacity 0.18s ease, stroke-width 0.18s ease; }
+.tower { border: 1px solid var(--line); background: var(--card); }
+.tower-head,
+.tower-row {
+    display: grid;
+    grid-template-columns: 44px 64px minmax(0, 1fr) 44px 156px 92px 112px 72px;
+    align-items: center;
+    column-gap: 10px;
+    padding: 0 14px;
+}
+.tower.is-quali .tower-head,
+.tower.is-quali .tower-row {
+    grid-template-columns: 44px minmax(0, 1fr) 44px 120px 104px 112px 72px;
+}
+.tower-head {
+    height: 34px;
+    background: var(--card-2);
+    border-bottom: 1px solid var(--line);
+}
+.tower-row {
+    height: 46px;
+    border-bottom: 1px solid rgba(30, 46, 74, 0.6);
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+.tower-row:nth-child(even) { background: var(--row-alt); }
+.tower-row:last-child { border-bottom: 0; }
+.tower-row:hover { background: #16243B; }
+.tower-row:hover .f2-name { color: var(--sky); }
+.tower-pos {
+    width: 30px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+}
+.tower-pos.p1 { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* ---------- Grafieken ---------- */
+
+.chart-series { transition: opacity 0.18s ease; }
 .chart-wrap.has-hover .chart-series:not(.is-hovered) { opacity: 0.12; }
-.chart-wrap.has-hover .chart-series.is-hovered polyline:last-of-type { stroke-width: 3.5; }
+.chart-wrap.has-hover .chart-series.is-hovered .chart-line { stroke-width: 3.5; }
 
-/* ---------- Scrollbalk (GoData) ---------- */
+/* ---------- Animaties ----------
+   Alleen actief als #appViewport de klasse .animate heeft. Die zet app.js alleen bij een
+   nieuwe pagina, ronde, sessie of coureur, niet bij het openklappen van een kiezer. */
+
+@keyframes reveal-left {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+@keyframes row-in {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+@keyframes grow-y {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+/* 1. Grafieklijnen tekenen zich van links naar rechts uit */
+.animate .chart-reveal { animation: reveal-left 0.8s ease-out both; }
+
+/* 2. Uitslag bouwt rij voor rij op (--i is het rijnummer) */
+.animate .row-in {
+    animation: row-in 0.32s ease-out both;
+    animation-delay: calc(var(--i, 0) * 20ms);
+}
+
+/* 3. Balken groeien naar hun lengte */
+.animate .grow-x {
+    transform-origin: left center;
+    animation: grow-x 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.animate .grow-y {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: grow-y 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Minder beweging als iemand dat in zijn systeem heeft ingesteld */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #15151e; }
-::-webkit-scrollbar-thumb { background: #2d2d38; border-radius: 3px; }
+::-webkit-scrollbar-track { background: var(--card); }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--blue); }
