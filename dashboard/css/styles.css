@@ -1,9 +1,11 @@
-/* FormulaRosa dashboard: broadcast-ontwerp
-   Kleurrollen:
-   - --blue  (#0090D0) alleen voor vlakken: actieve knop, P1-badge, balken
-   - --sky   (#38BDF8) alleen voor tekst en cijfers als accent
-   - --bad   rood alleen voor slecht nieuws: DNF en positieverlies
-   - teamkleuren en bandkleuren zijn data, geen interface */
+/* FormulaRosa dashboard
+   Colour roles:
+   - --blue (#0090D0) only for surfaces: active button, P1 badge, bars
+   - --sky  (#38BDF8) only for text and numbers as an accent
+   - --bad  red only for bad news: DNF and lost positions
+   - team and tyre colours are data, not interface
+   Shapes: ordinary panels have 2px corners; the chamfered "broadcast" cut is
+   reserved for the hero blocks (P1 card, weekend header, driver header). */
 
 :root {
     --bg: #070C16;
@@ -13,7 +15,7 @@
     --line: #1E2E4A;
     --fg: #F1F5F9;
     --muted: #A9B6C9;
-    --faint: #8B9AB3;
+    --faint: #94A3B8;
     --blue: #0090D0;
     --sky: #38BDF8;
     --purple: #A855F7;
@@ -31,33 +33,38 @@
 body {
     margin: 0;
     background-color: var(--bg);
-    /* Alleen een rustige gloed bovenin, geen patroon over de hele pagina */
-    background-image: radial-gradient(ellipse 90% 40% at 50% -12%, rgba(0, 144, 208, 0.18), transparent 65%);
+    background-image: radial-gradient(ellipse 95% 35% at 50% -10%, rgba(0, 144, 208, 0.16), transparent 65%);
     background-repeat: no-repeat;
     color: var(--fg);
     font-family: var(--font-body);
     font-size: 14.5px;
     line-height: 1.5;
     overflow-x: hidden;
-    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 1024px) {
-    body { padding-bottom: 44px; }
+    body { padding-bottom: 48px; }
 }
 
-/* Driekleurige balk bovenin de header */
+/* Visible focus for keyboard users */
+button:focus-visible,
+[tabindex="0"]:focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 2px;
+}
+
 .tricolore {
     height: 3px;
     background: linear-gradient(90deg, var(--blue) 0 52%, var(--sky) 52% 84%, var(--tricolore-red) 84% 100%);
 }
 
-/* ---------- Typografie ----------
-   Cursief alleen voor grote koppen en grote totalen, de rest rechtop */
+/* ---------- Typography ----------
+   Italic only for big headings and big totals; everything else upright */
 
-h1, h2, h3 { margin: 0; font-family: var(--font-display); line-height: 1.02; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); line-height: 1.04; }
 h1 { font-weight: 700; font-style: italic; letter-spacing: -0.01em; text-transform: uppercase; }
-h2 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+h2 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 h3 { font-weight: 700; }
 
 .display-xl {
@@ -71,7 +78,7 @@ h3 { font-weight: 700; }
     font-family: var(--font-display);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.015em;
 }
 .mono {
     font-family: var(--font-mono);
@@ -93,13 +100,14 @@ h3 { font-weight: 700; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 12px;
+    padding: 4px 10px;
+    border-radius: 2px;
     background: rgba(0, 144, 208, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    border: 1px solid rgba(56, 189, 248, 0.38);
     font-family: var(--font-mono);
     font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--sky);
 }
@@ -107,19 +115,19 @@ h3 { font-weight: 700; }
 .section-heading {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 16px;
-    letter-spacing: 0.12em;
+    font-size: 15px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }
 .section-heading::before {
     content: '';
-    width: 10px;
-    height: 14px;
-    background: linear-gradient(180deg, var(--sky), var(--blue));
-    transform: skewX(-18deg);
+    width: 4px;
+    height: 15px;
+    border-radius: 1px;
+    background: var(--sky);
     flex-shrink: 0;
 }
 .section-heading::after {
@@ -129,40 +137,52 @@ h3 { font-weight: 700; }
     background: var(--line);
 }
 
-/* ---------- Schuine hoeken ---------- */
+/* ---------- Panels ---------- */
 
-.cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
-.cut-dual { clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
-.cut-sm { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
-
-/* ---------- Kaarten ---------- */
-
-.card {
+.panel {
     position: relative;
     background: var(--card);
     border: 1px solid var(--line);
+    border-radius: 2px;
 }
-.card-2 {
+.panel-alt {
     position: relative;
     background: var(--card-2);
     border: 1px solid var(--line);
+    border-radius: 2px;
 }
 .interactive {
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-.interactive:hover {
+.panel.interactive:hover,
+.panel-alt.interactive:hover {
     border-color: var(--sky);
     background-color: #132036;
 }
+.cell-link {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.cell-link:hover { background-color: #132036; }
+.cell-link:hover .cell-value { color: var(--sky); }
 
-/* Alleen op "hero"-plekken: P1-kaart, weekendkop, coureurkop */
+/* ---------- Hero blocks: the only place for the chamfer, stripes and watermark ---------- */
+
+.cut-dual {
+    border-radius: 0;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.cut {
+    border-radius: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
 .speed-stripes {
     background-image: repeating-linear-gradient(-54deg, rgba(56, 189, 248, 0.035) 0 2px, transparent 2px 11px);
 }
 .watermark {
     position: absolute;
-    right: 6px;
+    right: 8px;
     bottom: -16px;
     font-family: var(--font-display);
     font-weight: 700;
@@ -174,19 +194,66 @@ h3 { font-weight: 700; }
     user-select: none;
 }
 
-/* ---------- Navigatie ---------- */
+/* ---------- Stepper with picker (rounds or drivers) ---------- */
+
+.icon-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.icon-btn:hover { background: var(--blue); border-color: var(--sky); color: #fff; }
+
+.picker-toggle {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 2px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+.picker-toggle:hover { border-color: var(--sky); }
+
+.picker-item {
+    padding: 10px;
+    text-align: left;
+    border-radius: 2px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.picker-item:hover { border-color: rgba(56, 189, 248, 0.6); }
+.picker-item.is-active { background: rgba(0, 144, 208, 0.2); border-color: var(--sky); }
+
+/* ---------- Navigation & controls ---------- */
 
 .nav-desktop {
-    padding: 8px 20px;
+    padding: 7px 18px;
+    border-radius: 2px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.14em;
+    font-size: 13.5px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
     transition: color 0.15s ease, background-color 0.15s ease;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
 }
 .nav-desktop:hover { color: #fff; background: rgba(56, 189, 248, 0.08); }
 .nav-desktop.is-active { background: var(--blue); color: #fff; }
@@ -199,8 +266,8 @@ h3 { font-weight: 700; }
     gap: 4px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 0.14em;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
@@ -209,43 +276,54 @@ h3 { font-weight: 700; }
 
 .segmented {
     display: grid;
-    gap: 4px;
-    padding: 4px;
-    background: var(--card);
+    gap: 3px;
+    padding: 3px;
+    border-radius: 2px;
+    background: var(--bg);
     border: 1px solid var(--line);
 }
 .segmented button {
-    padding: 8px 10px;
+    min-height: 40px;
+    padding: 7px 12px;
+    border-radius: 2px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 13.5px;
-    letter-spacing: 0.14em;
+    font-size: 13px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 .segmented button:hover:not(:disabled) { color: #fff; }
 .segmented button.is-active { background: var(--blue); color: #fff; }
 .segmented button:disabled { color: #3A4A63; cursor: not-allowed; }
 
-.icon-btn {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--card-2);
+.pill-toggle {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 2px;
+    background: var(--bg);
     border: 1px solid var(--line);
-    color: var(--fg);
-    cursor: pointer;
-    transition: background-color 0.15s ease;
 }
-.icon-btn:hover { background: var(--blue); color: #fff; }
+.pill-toggle button {
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.pill-toggle button:hover { color: var(--fg); }
+.pill-toggle button.is-active { background: var(--blue); color: #fff; }
 
-/* ---------- Teamlabel ---------- */
+/* ---------- Team label ---------- */
 
 .team-tag {
     display: inline-flex;
@@ -254,32 +332,32 @@ h3 { font-weight: 700; }
     min-width: 34px;
     height: 18px;
     padding: 0 5px;
+    border-radius: 2px;
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: #070C16;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%);
     flex-shrink: 0;
 }
 
-/* ---------- Badges en delta's ---------- */
+/* ---------- Badges & deltas ---------- */
 
 .badge {
-    width: 26px;
-    height: 25px;
+    width: 25px;
+    height: 24px;
+    border-radius: 2px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12.5px;
     font-variant-numeric: tabular-nums;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
 }
 .badge.wide { width: 35px; }
 .b1 { background: var(--blue); color: #fff; }
-.b3 { background: rgba(56, 189, 248, 0.22); color: #fff; border: 1px solid rgba(56, 189, 248, 0.55); }
+.b3 { background: rgba(56, 189, 248, 0.2); color: #fff; border: 1px solid rgba(56, 189, 248, 0.55); }
 .b10 { background: var(--line); color: #fff; }
 .bx { background: rgba(255, 90, 82, 0.14); color: var(--bad); border: 1px solid rgba(255, 90, 82, 0.4); }
 .bo { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); }
@@ -289,10 +367,10 @@ h3 { font-weight: 700; }
     align-items: center;
     gap: 2px;
     padding: 1px 6px;
+    border-radius: 2px;
     font-family: var(--font-mono);
     font-size: 10.5px;
     font-weight: 700;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%);
 }
 .delta.up { color: var(--green); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); }
 .delta.down { color: var(--bad); background: rgba(255, 90, 82, 0.12); border: 1px solid rgba(255, 90, 82, 0.35); }
@@ -300,7 +378,8 @@ h3 { font-weight: 700; }
 
 .tag-bad {
     display: inline-block;
-    padding: 1px 7px;
+    padding: 1px 6px;
+    border-radius: 2px;
     font-family: var(--font-mono);
     font-size: 10.5px;
     font-weight: 700;
@@ -312,20 +391,51 @@ h3 { font-weight: 700; }
 }
 .fastest { color: var(--purple); font-weight: 700; }
 
-/* ---------- Timing tower (uitslag op desktop) ---------- */
+/* ---------- Standings table (desktop) ----------
+   Fixed column widths, so every row lines up */
 
-.tower { border: 1px solid var(--line); background: var(--card); }
+.standings-head,
+.standings-row {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 104px 76px 140px 64px;
+    align-items: center;
+    column-gap: 12px;
+    padding: 0 16px;
+}
+.standings-head.is-teams,
+.standings-row.is-teams {
+    grid-template-columns: 38px minmax(0, 1fr) 150px 76px 64px;
+}
+.standings-head {
+    height: 34px;
+    background: var(--card-2);
+    border-bottom: 1px solid var(--line);
+}
+.standings-row {
+    min-height: 54px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(30, 46, 74, 0.65);
+    transition: background-color 0.12s ease;
+}
+.standings-row:nth-child(even) { background: var(--row-alt); }
+.standings-row:last-child { border-bottom: 0; }
+.standings-row.interactive:hover { background: #16243B; }
+.standings-row.interactive:hover .row-name { color: var(--sky); }
+
+/* ---------- Timing tower (results, desktop) ---------- */
+
 .tower-head,
 .tower-row {
     display: grid;
-    grid-template-columns: 44px 64px minmax(0, 1fr) 44px 156px 92px 112px 72px;
+    grid-template-columns: 40px 58px minmax(0, 1fr) 40px 156px 88px 108px 56px;
     align-items: center;
     column-gap: 10px;
     padding: 0 14px;
 }
 .tower.is-quali .tower-head,
 .tower.is-quali .tower-row {
-    grid-template-columns: 44px minmax(0, 1fr) 44px 120px 104px 112px 72px;
+    grid-template-columns: 40px minmax(0, 1fr) 40px 120px 96px 108px 56px;
 }
 .tower-head {
     height: 34px;
@@ -341,38 +451,38 @@ h3 { font-weight: 700; }
 .tower-row:nth-child(even) { background: var(--row-alt); }
 .tower-row:last-child { border-bottom: 0; }
 .tower-row:hover { background: #16243B; }
-.tower-row:hover .f2-name { color: var(--sky); }
+.tower-row:hover .row-name { color: var(--sky); }
 .tower-pos {
-    width: 30px;
-    height: 26px;
+    width: 28px;
+    height: 25px;
+    border-radius: 2px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13.5px;
     background: var(--card-2);
     border: 1px solid var(--line);
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
 }
 .tower-pos.p1 { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-/* ---------- Grafieken ---------- */
+/* ---------- Charts ---------- */
 
 .chart-series { transition: opacity 0.18s ease; }
-.chart-wrap.has-hover .chart-series:not(.is-hovered) { opacity: 0.12; }
-.chart-wrap.has-hover .chart-series.is-hovered .chart-line { stroke-width: 3.5; }
+.chart-wrap.has-active .chart-series:not(.is-active-series) { opacity: 0.12; }
+.chart-wrap.has-active .chart-series.is-active-series .chart-line { stroke-width: 3.5; }
 
-/* ---------- Animaties ----------
-   Alleen actief als #appViewport de klasse .animate heeft. Die zet app.js alleen bij een
-   nieuwe pagina, ronde, sessie of coureur, niet bij het openklappen van een kiezer. */
+/* ---------- Animations ----------
+   Only active when #appViewport has .animate, which app.js sets on a new page,
+   round, session, driver or standings mode, not on small interactions. */
 
 @keyframes reveal-left {
     from { clip-path: inset(0 100% 0 0); }
     to { clip-path: inset(0 0 0 0); }
 }
 @keyframes row-in {
-    from { opacity: 0; transform: translateX(-10px); }
+    from { opacity: 0; transform: translateX(-8px); }
     to { opacity: 1; transform: none; }
 }
 @keyframes grow-x {
@@ -384,16 +494,11 @@ h3 { font-weight: 700; }
     to { transform: scaleY(1); }
 }
 
-/* 1. Grafieklijnen tekenen zich van links naar rechts uit */
 .animate .chart-reveal { animation: reveal-left 0.8s ease-out both; }
-
-/* 2. Uitslag bouwt rij voor rij op (--i is het rijnummer) */
 .animate .row-in {
-    animation: row-in 0.32s ease-out both;
-    animation-delay: calc(var(--i, 0) * 20ms);
+    animation: row-in 0.3s ease-out both;
+    animation-delay: calc(var(--i, 0) * 18ms);
 }
-
-/* 3. Balken groeien naar hun lengte */
 .animate .grow-x {
     transform-origin: left center;
     animation: grow-x 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -405,7 +510,6 @@ h3 { font-weight: 700; }
     animation-delay: calc(var(--i, 0) * 40ms);
 }
 
-/* Minder beweging als iemand dat in zijn systeem heeft ingesteld */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

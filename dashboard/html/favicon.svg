@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FormulaRosa">
+    <title>FormulaRosa</title>
+    <defs>
+        <!-- F: white, like "Formula" in the wordmark -->
+        <linearGradient id="markF" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFFFFF"/>
+            <stop offset="1" stop-color="#C4D2E4"/>
+        </linearGradient>
+        <!-- R: sky to blue, like "Rosa" in the wordmark -->
+        <linearGradient id="markR" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7DD3FC"/>
+            <stop offset="0.45" stop-color="#38BDF8"/>
+            <stop offset="1" stop-color="#0090D0"/>
+        </linearGradient>
+    </defs>
+
+    <!-- Tile with the same chamfered corners as the hero blocks on the site -->
+    <polygon points="10,0 64,0 64,54 54,64 0,64 0,10" fill="#0E1624"/>
+    <polygon points="10,1 63,1 63,53.6 53.6,63 1,63 1,10.4" fill="none" stroke="#1E2E4A" stroke-width="2"/>
+
+    <!-- FR monogram: the R sits right against the F, sharing the top and middle bars -->
+    <g transform="translate(13 0) skewX(-10)">
+        <!-- F -->
+        <g fill="url(#markF)">
+            <polygon points="10,21 14,17 20,17 20,23 10,23"/>
+            <rect x="10" y="17" width="7" height="30"/>
+            <rect x="10" y="30" width="10" height="5"/>
+        </g>
+        <!-- R -->
+        <g fill="url(#markR)">
+            <polygon points="20,17 36,17 40,21 40,23 20,23"/>
+            <rect x="20" y="17" width="7" height="30"/>
+            <polygon points="33,21 40,21 40,32 37,35 33,35"/>
+            <rect x="20" y="30" width="17" height="5"/>
+            <polygon points="28,35 35,35 41,47 34,47"/>
+        </g>
+    </g>
+</svg>
