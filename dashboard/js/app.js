@@ -1,6 +1,6 @@
 // FormulaRosa dashboard
 // Reads the JSON the receiver writes (json/championship.json and json/races/*.json)
-// and renders three views: Standings, Weekends and Drivers.
+// and renders four views: Standings, Weekends, Drivers and Head to Head.
 
 // ============================================================================
 // 1. SETTINGS
@@ -287,7 +287,7 @@ let STATS = null;
 let lastRenderKey = null;
 
 const state = {
-    view: 'championship',      // 'championship' | 'weekend' | 'driver'
+    view: 'championship',      // 'championship' | 'weekend' | 'driver' | 'h2h'
     champMode: 'drivers',      // 'drivers' | 'teams'
     chartLimit: 6,             // 6 | 10 | 99
     pinnedSeries: null,        // driver or team id pinned in the chart
@@ -295,17 +295,21 @@ const state = {
     sessionTab: 'race',        // 'qualifying' | 'sprint' | 'race'
     driverId: null,
     roundPickerOpen: false,
-    driverPickerOpen: false
+    driverPickerOpen: false,
+    h2hA: null,                // driver ids on the Head to Head page
+    h2hB: null,
+    h2hPicker: null            // null | 'a' | 'b': which side's picker is open
 };
 
 function firstSessionWithResults(round) {
     return ['race', 'sprint', 'qualifying'].find(key => round.sessions[key].length > 0) ?? 'race';
 }
 
-function navigate(view, param = null) {
+function navigate(view, param = null, param2 = null) {
     state.view = view;
     state.roundPickerOpen = false;
     state.driverPickerOpen = false;
+    state.h2hPicker = null;
 
     if (view === 'weekend' && param) {
         state.weekendSlug = param;
@@ -313,15 +317,19 @@ function navigate(view, param = null) {
         if (round) state.sessionTab = firstSessionWithResults(round);
     }
     if (view === 'driver' && param) state.driverId = param;
+    if (view === 'h2h') {
+        if (param) state.h2hA = param;
+        if (param2) state.h2hB = param2;
+    }
 
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function readHash() {
-    const [view, param] = location.hash.replace(/^#/, '').split('/');
-    if (['championship', 'weekend', 'driver'].includes(view)) {
-        navigate(view, param ? decodeURIComponent(param) : null);
+    const [view, param, param2] = location.hash.replace(/^#/, '').split('/');
+    if (['championship', 'weekend', 'driver', 'h2h'].includes(view)) {
+        navigate(view, param ? decodeURIComponent(param) : null, param2 ? decodeURIComponent(param2) : null);
     } else {
         render();
     }
@@ -374,6 +382,25 @@ document.addEventListener('click', (event) => {
             break;
         case 'toggle-drivers':
             state.driverPickerOpen = !state.driverPickerOpen;
+            render();
+            break;
+        case 'toggle-h2h':
+            state.h2hPicker = state.h2hPicker === value ? null : value;
+            render();
+            break;
+        case 'h2h-pick': {
+            // Picking the driver that is already on the other side swaps the two
+            const own = el.dataset.side === 'a' ? 'h2hA' : 'h2hB';
+            const other = own === 'h2hA' ? 'h2hB' : 'h2hA';
+            if (state[other] === value) state[other] = state[own];
+            state[own] = value;
+            state.h2hPicker = null;
+            render();
+            break;
+        }
+        case 'h2h-swap':
+            [state.h2hA, state.h2hB] = [state.h2hB, state.h2hA];
+            state.h2hPicker = null;
             render();
             break;
     }
@@ -1556,7 +1583,330 @@ function renderDriverView() {
 }
 
 // ============================================================================
-// 11. RENDER & START
+// 11. VIEW: HEAD TO HEAD
+// ============================================================================
+
+const H2H_SESSIONS = [['q', 'Qualifying'], ['s', 'Sprint'], ['f', 'Feature']];
+
+// Who won a session duel: 'a', 'b' or null.
+// A classified finish beats a DNF; no winner when one of them didn't take part or both retired.
+function duelWinner(a, b) {
+    if (!a || !b) return null;
+    const aFinished = isFinished(a), bFinished = isFinished(b);
+    if (aFinished !== bFinished) return aFinished ? 'a' : 'b';
+    if (!aFinished) return null;
+    return a.position < b.position ? 'a' : 'b';
+}
+
+function h2hSelector(a, b, colorA, colorB) {
+    const chevron = (open) => `<svg class="w-4 h-4 accent shrink-0 transition-transform ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>`;
+    const sideButton = (side, d, color) => {
+        const open = state.h2hPicker === side;
+        return `
+            <button type="button" data-action="toggle-h2h" data-value="${side}" class="picker-toggle" aria-expanded="${open}"
+                aria-label="Choose driver ${side === 'a' ? 'one' : 'two'}" style="box-shadow: inset 0 -3px 0 ${color}">
+                ${teamTag(d.team)}
+                <span class="f2-name text-base sm:text-xl truncate">${esc(d.name)}</span>
+                ${chevron(open)}
+            </button>
+        `;
+    };
+
+    const side = state.h2hPicker;
+    const current = side === 'a' ? a : b;
+    const other = side === 'a' ? b : a;
+    const picker = side ? `
+        <div class="panel p-3 space-y-2.5">
+            <div class="label">Choose driver ${side === 'a' ? 'one' : 'two'}</div>
+            <div class="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                ${[...STATS.drivers].sort((x, y) => x.number - y.number).map(drv => `
+                    <button type="button" data-action="h2h-pick" data-side="${side}" data-value="${esc(drv.id)}"
+                        class="picker-item flex items-center gap-2.5 ${drv.id === current.id ? 'is-active' : ''}">
+                        ${teamTag(drv.team)}
+                        <div class="min-w-0">
+                            <div class="f2-name text-[15px] leading-tight break-words">${esc(drv.name)}</div>
+                            <div class="mono text-[10.5px] text-[#A9B6C9] mt-0.5">#${drv.number} · P${drv.rank} · ${drv.points} PTS${drv.id === other.id ? ' · <span class="accent">swap</span>' : ''}</div>
+                        </div>
+                    </button>
+                `).join('')}
+            </div>
+        </div>
+    ` : '';
+
+    return `
+        <div class="panel p-1.5 flex items-center gap-2">
+            ${sideButton('a', a, colorA)}
+            <button type="button" data-action="h2h-swap" class="icon-btn" aria-label="Swap drivers">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+            </button>
+            ${sideButton('b', b, colorB)}
+        </div>
+        ${picker}
+    `;
+}
+
+// One comparison line: value A · label · value B, the better value in its driver's colour, optional share bar
+function h2hRow(label, va, vb, colorA, colorB, { lowerBetter = false, bar = true, show = (v) => v } = {}) {
+    const comparable = va !== null && vb !== null && va !== vb;
+    const better = !comparable ? null : (va < vb) === lowerBetter ? 'a' : 'b';
+    const value = (v, side, color) => `<span class="f2-name text-lg tabular" style="color:${better === side ? color : '#94A3B8'}">${esc(v === null ? '-' : show(v))}</span>`;
+    const total = (va ?? 0) + (vb ?? 0);
+    const pct = total > 0 ? Math.round((va ?? 0) / total * 100) : 50;
+    return `
+        <div class="space-y-1">
+            <div class="flex items-center justify-between gap-3">
+                ${value(va, 'a', colorA)}
+                <span class="label text-center">${esc(label)}</span>
+                ${value(vb, 'b', colorB)}
+            </div>
+            ${bar ? `
+                <div class="flex h-2 w-full bg-[#070C16] gap-[2px]">
+                    <div class="grow-x" style="width:${pct}%;background:${total > 0 ? colorA : '#334155'}"></div>
+                    <div class="grow-x" style="width:${100 - pct}%;background:${total > 0 ? colorB : '#334155'}"></div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function renderH2hChart(a, b, colorA, colorB) {
+    const W = 520, H = 220, padL = 34, padR = 44, padT = 14, padB = 24;
+    const { plotH, getX, xLabels } = chartFrame(W, H, padL, padR, padT, padB);
+    const maxPts = Math.max(10, ...a.pointsHistory, ...b.pointsHistory) * 1.08;
+    const getY = (p) => padT + plotH - (p / maxPts) * plotH;
+    const step = Math.max(20, Math.ceil(maxPts / 5 / 10) * 10);
+
+    const yGrid = [];
+    for (let v = 0; v <= maxPts; v += step) {
+        yGrid.push(`
+            <line x1="${padL}" y1="${getY(v)}" x2="${W - padR}" y2="${getY(v)}" stroke="#1E2E4A" stroke-width="1"/>
+            <text x="${padL - 6}" y="${getY(v) + 3}" text-anchor="end" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="9">${v}</text>
+        `);
+    }
+
+    const last = ROUNDS.length - 1;
+    const labels = spreadLabels([a, b].map(d => ({ d, y: getY(d.pointsHistory[last] ?? 0) + 3 })), 11, padT + 4, padT + plotH + 3);
+    const line = (d, color, dashed) => `
+        <polyline fill="none" stroke="${color}" stroke-width="2.6" ${dashed ? 'stroke-dasharray="5 4"' : ''}
+            points="${d.pointsHistory.map((p, i) => `${getX(i).toFixed(1)},${getY(p).toFixed(1)}`).join(' ')}"/>
+        <circle cx="${getX(last)}" cy="${getY(d.pointsHistory[last] ?? 0)}" r="3.2" fill="${color}"/>
+        <text x="${getX(last) + 9}" y="${labels.find(l => l.d === d).y.toFixed(1)}" fill="${color}" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="11">${esc(d.short)}</text>
+    `;
+
+    const gap = (a.pointsHistory[last] ?? 0) - (b.pointsHistory[last] ?? 0);
+    const leader = gap >= 0 ? a : b;
+
+    return `
+        <div class="panel p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg">Points progression</h2>
+                <span class="mono text-[11px] font-bold accent">${gap === 0 ? 'Level on points' : `${esc(leader.short)} +${Math.abs(gap)} PTS`}</span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">${yGrid.join('')}${xLabels}<g class="chart-reveal">${line(a, colorA, false)}${line(b, colorB, a.team === b.team)}</g></svg>
+        </div>
+    `;
+}
+
+function renderHeadToHeadView() {
+    if (STATS.drivers.length < 2) return emptyPanel('At least two drivers are needed for a head to head.');
+
+    const a = STATS.driverMap[state.h2hA] ?? STATS.drivers[0];
+    let b = STATS.driverMap[state.h2hB] ?? STATS.drivers.find(d => d !== a);
+    if (b === a) b = STATS.drivers.find(d => d !== a);
+    state.h2hA = a.id;
+    state.h2hB = b.id;
+
+    // Teammates share a colour: give driver two the accent colour instead
+    const colorA = a.color;
+    const colorB = a.color === b.color ? '#38BDF8' : b.color;
+    const colorOf = (winner) => winner === 'a' ? colorA : winner === 'b' ? colorB : null;
+
+    // Per weekend: both results per session and who won each duel
+    const duels = { q: [0, 0], s: [0, 0], f: [0, 0] };
+    let weekendsAhead = [0, 0];
+    const weekends = ROUNDS.map((round, i) => {
+        const ra = a.roundDetails[i], rb = b.roundDetails[i];
+        const sessions = H2H_SESSIONS.map(([key]) => {
+            const winner = duelWinner(ra[key], rb[key]);
+            if (winner) duels[key][winner === 'a' ? 0 : 1]++;
+            return { key, resA: ra[key], resB: rb[key], winner };
+        });
+        const raced = H2H_SESSIONS.some(([key]) => ra[key] || rb[key]);
+        const ptsWinner = !raced || ra.totalPts === rb.totalPts ? null : ra.totalPts > rb.totalPts ? 'a' : 'b';
+        if (ptsWinner) weekendsAhead[ptsWinner === 'a' ? 0 : 1]++;
+        return { round, sessions, ptsA: ra.totalPts, ptsB: rb.totalPts, ptsWinner };
+    });
+
+    const totalA = duels.q[0] + duels.s[0] + duels.f[0];
+    const totalB = duels.q[1] + duels.s[1] + duels.f[1];
+
+    const heroSide = (d, color, right) => `
+        <div class="min-w-0 ${right ? 'text-right' : ''}">
+            <div class="flex items-center gap-2 ${right ? 'justify-end' : ''}">
+                ${right ? '' : teamTag(d.team)}
+                <span class="mono text-[11px] font-bold text-[#CBD5E1]">P${d.rank} · #${d.number}</span>
+                ${right ? teamTag(d.team) : ''}
+            </div>
+            <button type="button" data-nav="driver" data-param="${esc(d.id)}" class="block w-full cursor-pointer ${right ? 'text-right' : 'text-left'}">
+                <h1 class="text-2xl sm:text-5xl mt-1.5 truncate hover:text-[#38BDF8] transition-colors">${esc(d.name)}</h1>
+            </button>
+            <div class="display-xl text-2xl sm:text-3xl mt-1" style="color:${color}">${d.points} <span class="mono not-italic text-xs text-[#A9B6C9]">PTS</span></div>
+        </div>
+    `;
+
+    const hero = `
+        <div class="panel cut-dual speed-stripes p-5 sm:p-6 overflow-hidden"
+            style="background-color:#0E1624; background-image: linear-gradient(90deg, ${colorA}40 0%, transparent 42%, transparent 58%, ${colorB}40 100%)">
+            <div class="relative z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
+                ${heroSide(a, colorA, false)}
+                <div class="text-center">
+                    <div class="label">Session duels</div>
+                    <div class="display-xl text-4xl sm:text-6xl mt-1 tabular">
+                        <span style="color:${totalA >= totalB ? colorA : '#94A3B8'}">${totalA}</span><span class="text-[#475569] mx-1">–</span><span style="color:${totalB >= totalA ? colorB : '#94A3B8'}">${totalB}</span>
+                    </div>
+                </div>
+                ${heroSide(b, colorB, true)}
+            </div>
+        </div>
+    `;
+
+    const duelPanel = `
+        <div class="panel p-4 sm:p-5 space-y-3.5">
+            <h2 class="text-lg">Duels</h2>
+            ${h2hRow('Qualifying', duels.q[0], duels.q[1], colorA, colorB)}
+            ${h2hRow('Sprint', duels.s[0], duels.s[1], colorA, colorB)}
+            ${h2hRow('Feature', duels.f[0], duels.f[1], colorA, colorB)}
+            ${h2hRow('Weekends ahead', weekendsAhead[0], weekendsAhead[1], colorA, colorB)}
+        </div>
+    `;
+
+    const avg = (list) => list.length ? Number(average(list)) : null;
+    const best = (d) => d.bestFinish < 99 ? d.bestFinish : null;
+    const statsPanel = `
+        <div class="panel p-4 sm:p-5 space-y-3.5">
+            <h2 class="text-lg">Season stats</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5">
+                ${h2hRow('Points', a.points, b.points, colorA, colorB)}
+                ${h2hRow('Feature wins', a.wins, b.wins, colorA, colorB)}
+                ${h2hRow('Podiums', a.podiums, b.podiums, colorA, colorB)}
+                ${h2hRow('Pole positions', a.poles, b.poles, colorA, colorB)}
+                ${h2hRow('Fastest laps', a.fastestLaps, b.fastestLaps, colorA, colorB)}
+                ${h2hRow('DNFs', a.dnfs, b.dnfs, colorA, colorB, { lowerBetter: true })}
+                ${h2hRow('Best finish', best(a), best(b), colorA, colorB, { lowerBetter: true, bar: false, show: v => `P${v}` })}
+                ${h2hRow('Avg finish', avg(a.allFinishes), avg(b.allFinishes), colorA, colorB, { lowerBetter: true, bar: false, show: v => v.toFixed(1) })}
+            </div>
+        </div>
+    `;
+
+    // Weekend table: left badge is driver one, right badge is driver two; the duel winner's colour fills the cell
+    const sessionCell = ({ resA, resB, winner }) => {
+        const color = colorOf(winner);
+        return `
+            <div class="flex items-center justify-center gap-1.5 py-1.5 rounded-[2px]"
+                style="${color ? `background:${color}1F; box-shadow: inset 0 -2px 0 ${color}` : ''}">
+                ${positionBadge(resA, { prefix: 'P' })}${positionBadge(resB, { prefix: 'P' })}
+            </div>
+        `;
+    };
+    const pointsCell = (w) => `
+        <div class="text-right mono text-sm font-bold tabular">
+            <span style="color:${w.ptsWinner === 'a' ? colorA : '#94A3B8'}">+${w.ptsA}</span>
+            <span class="text-[#475569]">·</span>
+            <span style="color:${w.ptsWinner === 'b' ? colorB : '#94A3B8'}">+${w.ptsB}</span>
+        </div>
+    `;
+    const score = ([left, right]) => `
+        <div class="text-center mono text-sm font-bold tabular">
+            <span style="color:${left > right ? colorA : '#94A3B8'}">${left}</span><span class="text-[#475569]"> – </span><span style="color:${right > left ? colorB : '#94A3B8'}">${right}</span>
+        </div>
+    `;
+
+    const sumA = weekends.reduce((s, w) => s + w.ptsA, 0);
+    const sumB = weekends.reduce((s, w) => s + w.ptsB, 0);
+    const cols = 'grid-template-columns: 56px minmax(0,1fr) repeat(3, 112px) 112px';
+
+    const tableRows = weekends.map((w, i) => `
+        <div class="grid items-center gap-3 px-4 py-2 border-b border-[#1E2E4A] hover:bg-[#16243B] cursor-pointer row-in ${i % 2 ? 'bg-[#0B1322]' : ''}"
+            style="${cols}; --i:${i}" data-nav="weekend" data-param="${esc(w.round.slug)}">
+            <span class="mono text-xs font-bold accent">R${twoDigits(w.round.round)}</span>
+            <span class="f2-name text-[15px] truncate">${esc(w.round.name)}</span>
+            ${w.sessions.map(sessionCell).join('')}
+            ${pointsCell(w)}
+        </div>
+    `).join('');
+
+    const table = `
+        <div class="hidden md:block panel overflow-hidden">
+            <div class="grid items-center gap-3 px-4 py-2.5 border-b border-[#1E2E4A] bg-[#111B2C]" style="${cols}">
+                <span class="label">Rnd</span>
+                <span class="label">Weekend</span>
+                ${H2H_SESSIONS.map(([, label]) => `<span class="label text-center">${label}</span>`).join('')}
+                <span class="label text-right">Points</span>
+            </div>
+            ${tableRows}
+            <div class="grid items-center gap-3 px-4 py-2.5 bg-[#111B2C]" style="${cols}">
+                <span></span>
+                <span class="label">Season</span>
+                ${score(duels.q)}${score(duels.s)}${score(duels.f)}
+                ${pointsCell({ ptsA: sumA, ptsB: sumB, ptsWinner: sumA === sumB ? null : sumA > sumB ? 'a' : 'b' })}
+            </div>
+        </div>
+    `;
+
+    const cards = weekends.map((w, i) => `
+        <button type="button" data-nav="weekend" data-param="${esc(w.round.slug)}" style="--i:${i}"
+            class="w-full text-left panel interactive p-3 block row-in">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="mono text-xs font-bold accent">R${twoDigits(w.round.round)}</span>
+                    <span class="f2-name text-[16px] truncate">${esc(w.round.name)}</span>
+                </div>
+                ${pointsCell(w)}
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-2.5">
+                ${w.sessions.map((s, j) => `
+                    <div>
+                        <div class="label text-center mb-1">${H2H_SESSIONS[j][1]}</div>
+                        ${sessionCell(s)}
+                    </div>
+                `).join('')}
+            </div>
+        </button>
+    `).join('');
+
+    const legend = `
+        <div class="flex items-center gap-3 mono text-[11px] font-bold">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 inline-block" style="background:${colorA}"></span>${esc(a.short)} left</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 inline-block" style="background:${colorB}"></span>${esc(b.short)} right</span>
+        </div>
+    `;
+
+    return `
+        <div class="space-y-5">
+            ${h2hSelector(a, b, colorA, colorB)}
+            ${hero}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-5">${duelPanel}</div>
+                <div class="lg:col-span-7">${renderH2hChart(a, b, colorA, colorB)}</div>
+            </div>
+
+            ${statsPanel}
+
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <h2 class="section-heading">Weekend by weekend</h2>
+                    ${legend}
+                </div>
+                ${ROUNDS.length ? table : emptyPanel('No race weekends yet.')}
+                <div class="md:hidden space-y-2">${cards}</div>
+            </div>
+        </div>
+    `;
+}
+
+// ============================================================================
+// 12. RENDER & START
 // ============================================================================
 
 function render() {
@@ -1566,16 +1916,22 @@ function render() {
     syncNavHighlight();
     if (state.view === 'weekend') viewport.innerHTML = renderWeekendView();
     else if (state.view === 'driver') viewport.innerHTML = renderDriverView();
+    else if (state.view === 'h2h') viewport.innerHTML = renderHeadToHeadView();
     else viewport.innerHTML = renderChampionshipView();
 
     // Animations only when the content really changes, not when pinning a chart line or opening a picker
-    const renderKey = [state.view, state.champMode, state.chartLimit, state.weekendSlug, state.sessionTab, state.driverId].join('|');
+    const renderKey = [state.view, state.champMode, state.chartLimit, state.weekendSlug, state.sessionTab, state.driverId, state.h2hA, state.h2hB].join('|');
     viewport.classList.toggle('animate', renderKey !== lastRenderKey);
     lastRenderKey = renderKey;
 
     // Shareable link, e.g. #weekend/melbourne
-    const hashParam = state.view === 'weekend' ? state.weekendSlug : state.view === 'driver' ? state.driverId : null;
-    history.replaceState(null, '', `#${state.view}${hashParam ? '/' + encodeURIComponent(hashParam) : ''}`);
+    // Head to Head carries both drivers, e.g. #h2h/Borninkhof/Sebastiaan
+    const hashParams = state.view === 'weekend' ? [state.weekendSlug]
+        : state.view === 'driver' ? [state.driverId]
+        : state.view === 'h2h' ? [state.h2hA, state.h2hB]
+        : [];
+    const hashTail = hashParams.filter(Boolean).map(p => '/' + encodeURIComponent(p)).join('');
+    history.replaceState(null, '', `#${state.view}${hashTail}`);
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -1587,6 +1943,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const latest = ROUNDS[ROUNDS.length - 1];
         state.weekendSlug = latest?.slug ?? null;
         state.driverId = STATS.drivers[0]?.id ?? null;
+        state.h2hA = STATS.drivers[0]?.id ?? null;
+        state.h2hB = STATS.drivers[1]?.id ?? null;
 
         if (latest) {
             document.getElementById('headerRound').textContent = `R${twoDigits(latest.round)} ${latest.name}`;
