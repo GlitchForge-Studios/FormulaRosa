@@ -96,22 +96,6 @@ h3 { font-weight: 700; }
 }
 .accent { color: var(--sky); }
 
-.chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 2px;
-    background: rgba(0, 144, 208, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.38);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--sky);
-}
-
 .section-heading {
     display: flex;
     align-items: center;
@@ -167,7 +151,7 @@ h3 { font-weight: 700; }
 .cell-link:hover { background-color: #132036; }
 .cell-link:hover .cell-value { color: var(--sky); }
 
-/* ---------- Hero blocks: the only place for the chamfer, stripes and watermark ---------- */
+/* ---------- Hero blocks: the only place for the chamfer and stripes ---------- */
 
 .cut-dual {
     border-radius: 0;
@@ -179,19 +163,6 @@ h3 { font-weight: 700; }
 }
 .speed-stripes {
     background-image: repeating-linear-gradient(-54deg, rgba(56, 189, 248, 0.035) 0 2px, transparent 2px 11px);
-}
-.watermark {
-    position: absolute;
-    right: 8px;
-    bottom: -16px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-style: italic;
-    font-size: 112px;
-    line-height: 0.9;
-    color: rgba(56, 189, 248, 0.06);
-    pointer-events: none;
-    user-select: none;
 }
 
 /* ---------- Stepper with picker (rounds or drivers) ---------- */
@@ -397,9 +368,9 @@ h3 { font-weight: 700; }
 .standings-head,
 .standings-row {
     display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) 104px 76px 140px 64px;
+    grid-template-columns: 38px minmax(0, 1fr) 30px 30px 30px 26px 30px 140px 64px;
     align-items: center;
-    column-gap: 12px;
+    column-gap: 10px;
     padding: 0 16px;
 }
 .standings-head.is-teams,

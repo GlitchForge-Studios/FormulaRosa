@@ -80,6 +80,12 @@ function isFinished(result) {
     return String(result?.status).toLowerCase() === 'finished';
 }
 
+// Short label for a non-finished status, e.g. "didnotfinish" → "DNF"
+function statusLabel(status) {
+    const labels = { didnotfinish: 'DNF', retired: 'RET' };
+    return labels[String(status).toLowerCase()] ?? String(status ?? '-');
+}
+
 // "1:37.562" or "1:02:03.456" → milliseconds, null for "-" or invalid
 function parseTime(time) {
     const parts = String(time ?? '').trim().split(':');
@@ -602,7 +608,7 @@ function statCell({ label, value, sub = '', valueClass = '', nav = '', param = '
     const tag = nav ? 'button' : 'div';
     const attrs = nav ? `type="button" data-nav="${esc(nav)}" data-param="${esc(param)}"` : '';
     return `
-        <${tag} ${attrs} class="text-left p-4 min-h-[100px] flex flex-col justify-between min-w-0 ${nav ? 'cell-link' : ''}">
+        <${tag} ${attrs} class="w-full text-left p-4 min-h-[100px] flex flex-col justify-between min-w-0 ${nav ? 'cell-link' : ''}">
             <div class="min-w-0">
                 <div class="flex items-center justify-between gap-2">
                     <span class="label">${esc(label)}</span>
@@ -651,10 +657,7 @@ function renderChampionshipView() {
 
     const header = `
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-                <span class="chip">Season 2026 · ${ROUNDS.length} rounds</span>
-                <h1 class="text-5xl sm:text-6xl mt-2.5">Champion<span class="accent">ship</span></h1>
-            </div>
+            <h1 class="text-5xl sm:text-6xl">Champion<span class="accent">ship</span></h1>
             <div class="segmented grid-cols-2 w-full sm:w-72">
                 <button type="button" data-action="champ-mode" data-value="drivers" class="${isDrivers ? 'is-active' : ''}">Drivers</button>
                 <button type="button" data-action="champ-mode" data-value="teams" class="${!isDrivers ? 'is-active' : ''}">Constructors</button>
@@ -662,21 +665,13 @@ function renderChampionshipView() {
         </div>
     `;
 
-    const [first, second] = list;
-    const gapCell = statCell({
-        label: 'Gap P1 – P2',
-        value: second ? `+${first.points - second.points}` : '-',
-        sub: second ? `${isDrivers ? first.short : first.code} vs ${isDrivers ? second.short : second.code}` : 'Uncontested',
-        valueClass: 'display-xl text-3xl sm:text-4xl accent'
-    });
-
+    // The gap to P1 is already in the podium cards, so it is not repeated here
     let cells;
     if (isDrivers) {
         const latest = lastRaceWinner();
         const mostWins = maxBy(drivers, 'wins');
         const mostPoles = maxBy(drivers, 'poles');
         cells = [
-            gapCell,
             statCell(latest
                 ? { label: 'Latest winner', value: latest.winner.driver_name, sub: latest.round.name, nav: 'weekend', param: latest.round.slug }
                 : { label: 'Latest winner', value: '-' }),
@@ -690,15 +685,21 @@ function renderChampionshipView() {
     } else {
         const mostWins = maxBy(teams, 'wins');
         const mostPodiums = maxBy(teams, 'podiums');
+        const mostPoles = maxBy(teams, 'poles');
         cells = [
-            gapCell,
-            statCell({ label: 'Leader', value: teams[0].name, sub: `${teams[0].points} points` }),
             statCell({ label: 'Most feature wins', value: mostWins?.wins ? mostWins.name : '-', sub: mostWins?.wins ? `${mostWins.wins} wins` : '' }),
-            statCell({ label: 'Most podiums', value: mostPodiums?.podiums ? mostPodiums.name : '-', sub: mostPodiums?.podiums ? `${mostPodiums.podiums} podiums` : '' })
+            statCell({ label: 'Most podiums', value: mostPodiums?.podiums ? mostPodiums.name : '-', sub: mostPodiums?.podiums ? `${mostPodiums.podiums} podiums` : '' }),
+            statCell({ label: 'Most poles', value: mostPoles?.poles ? mostPoles.name : '-', sub: mostPoles?.poles ? `${mostPoles.poles} pole positions` : '' })
         ];
     }
 
-    const kpis = `<div class="panel overflow-hidden">${cellGrid(cells)}</div>`;
+    // Three cells: two side by side on mobile with the third full width, three in a row from sm
+    const cellBorders = ['', 'border-l', 'col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l'];
+    const kpis = `
+        <div class="panel overflow-hidden grid grid-cols-2 sm:grid-cols-3">
+            ${cells.map((cell, i) => `<div class="border-[#1E2E4A] min-w-0 ${cellBorders[i]}">${cell}</div>`).join('')}
+        </div>
+    `;
 
     const podium = isDrivers ? renderDriverPodium(drivers.slice(0, 3), maxPts) : renderTeamPodium(teams.slice(0, 3), maxPts);
     const table = isDrivers ? renderDriversTable(drivers, maxPts) : renderTeamsTable(teams, maxPts);
@@ -706,20 +707,15 @@ function renderChampionshipView() {
     const calendar = ROUNDS.map(r => {
         const winner = r.sessions.race.find(x => x.position === 1);
         const pole = r.sessions.qualifying.find(x => x.position === 1);
+        // One line per round: round, track, name, pole, winner
         return `
             <button type="button" data-nav="weekend" data-param="${esc(r.slug)}"
-                class="text-left panel-alt interactive p-3 flex flex-col justify-between gap-2 group">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="chip">R${twoDigits(r.round)}</span>
-                    <span class="w-11 h-8 text-[#94A3B8] group-hover:text-[#38BDF8] transition-colors shrink-0">${trackSvg(r.name, { strokeWidth: 22 })}</span>
-                </div>
-                <div>
-                    <div class="f2-name text-base truncate group-hover:text-[#38BDF8] transition-colors">${esc(r.name)}</div>
-                    <div class="flex items-center justify-between mono text-[10.5px] text-[#A9B6C9] mt-1 pt-1.5 border-t border-[#1E2E4A]">
-                        <span>POLE <strong class="text-[#F1F5F9]">${pole ? esc(shortCode(pole.driver_name)) : '-'}</strong></span>
-                        <span>WIN <strong class="accent">${winner ? esc(shortCode(winner.driver_name)) : '-'}</strong></span>
-                    </div>
-                </div>
+                class="w-full text-left cell-link px-4 py-2 grid grid-cols-[30px_28px_minmax(0,1fr)_62px_58px] items-center gap-2.5 border-t border-[#1E2E4A] group">
+                <span class="mono text-[10.5px] font-bold accent">R${twoDigits(r.round)}</span>
+                <span class="w-7 h-5 text-[#94A3B8] group-hover:text-[#38BDF8] transition-colors">${trackSvg(r.name, { strokeWidth: 26 })}</span>
+                <span class="f2-name text-[15px] truncate group-hover:text-[#38BDF8] transition-colors">${esc(r.name)}</span>
+                <span class="mono text-[10.5px] text-[#A9B6C9]">POLE <strong class="text-[#F1F5F9]">${pole ? esc(shortCode(pole.driver_name)) : '-'}</strong></span>
+                <span class="mono text-[10.5px] text-[#A9B6C9] text-right">WIN <strong class="accent">${winner ? esc(shortCode(winner.driver_name)) : '-'}</strong></span>
             </button>
         `;
     }).join('');
@@ -738,12 +734,12 @@ function renderChampionshipView() {
 
                 <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
                     ${isDrivers ? renderDriversChart(drivers) : renderTeamsChart(teams)}
-                    <div class="panel p-4 space-y-3">
-                        <div class="flex items-center justify-between">
+                    <div class="panel overflow-hidden">
+                        <div class="flex items-center justify-between px-4 pt-4 pb-3">
                             <h2 class="text-lg">Season calendar</h2>
                             <span class="label">${ROUNDS.length} rounds</span>
                         </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${calendar || '<span class="text-[#A9B6C9] text-sm">No rounds yet</span>'}</div>
+                        ${calendar || '<p class="px-4 pb-4 text-[#A9B6C9] text-sm">No rounds yet</p>'}
                     </div>
                 </div>
             </div>
@@ -767,7 +763,7 @@ function renderDriverPodium(top3, maxPts) {
             <div class="relative z-10 flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-[2px] bg-[#0090D0] text-white mono text-[10px] font-bold tracking-widest uppercase">P1 · Leader</span>
+                        <span class="px-2 py-0.5 rounded-[2px] bg-[#0090D0] text-white mono text-[10px] font-bold tracking-widest uppercase">P1</span>
                         ${teamTag(p1.team)}
                         <span class="mono text-xs font-bold text-[#CBD5E1]">#${p1.number}</span>
                     </div>
@@ -796,7 +792,6 @@ function renderDriverPodium(top3, maxPts) {
                     <div class="flex items-center gap-1">${p1.last5Feature.map(r => positionBadge(r)).join('')}</div>
                 </div>
             </div>
-            <div class="watermark">01</div>
         </button>
     `;
 
@@ -853,7 +848,7 @@ function renderTeamPodium(top3, maxPts) {
             <div class="relative z-10 flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-[2px] bg-[#0090D0] text-white mono text-[10px] font-bold tracking-widest uppercase">P1 · Constructor</span>
+                        <span class="px-2 py-0.5 rounded-[2px] bg-[#0090D0] text-white mono text-[10px] font-bold tracking-widest uppercase">P1</span>
                         ${teamTag(t1.name)}
                     </div>
                     <h3 class="f2-name text-3xl sm:text-4xl mt-2.5 truncate">${esc(t1.name)}</h3>
@@ -861,7 +856,6 @@ function renderTeamPodium(top3, maxPts) {
                 </div>
                 <div class="text-right shrink-0">
                     <div class="display-xl text-5xl sm:text-6xl">${t1.points}</div>
-                    <div class="mono text-[11px] font-bold accent mt-1.5">LEADER</div>
                 </div>
             </div>
             <div class="relative z-10 space-y-2">
@@ -871,7 +865,6 @@ function renderTeamPodium(top3, maxPts) {
                     ${t1.drivers.length > 1 ? `<div class="grow-x" style="width:${100 - d1Pct}%;background:${t1.color};opacity:0.35"></div>` : ''}
                 </div>
             </div>
-            <div class="watermark">01</div>
         </div>
     `;
 
@@ -909,8 +902,9 @@ function rankClass(pos) {
     return pos === 1 ? 'accent' : pos <= 3 ? 'text-[#F1F5F9]' : 'text-[#94A3B8]';
 }
 
+// Points behind the leader; nothing for P1 itself
 function gapText(pos, points, maxPts) {
-    return `<div class="mono text-[10.5px] ${pos === 1 ? 'accent font-bold' : 'text-[#94A3B8]'} mt-1">${pos === 1 ? 'LEADER' : `-${maxPts - points}`}</div>`;
+    return pos === 1 ? '' : `<div class="mono text-[10.5px] text-[#94A3B8] mt-1">-${maxPts - points}</div>`;
 }
 
 // Desktop: real table. Mobile: compact cards.
@@ -918,7 +912,7 @@ function renderDriversTable(drivers, maxPts) {
     const th = (label, align = 'left') => `<div class="label text-${align}">${label}</div>`;
     const head = `
         <div class="standings-head">
-            ${th('Pos')}${th('Driver')}${th('Q · S · F')}${th('W · P', 'center')}${th('Last 5', 'right')}${th('Pts', 'right')}
+            ${th('Pos')}${th('Driver')}${th('Q', 'right')}${th('S', 'right')}${th('F', 'right')}${th('W', 'right')}${th('Pod', 'right')}${th('Last 5', 'right')}${th('Pts', 'right')}
         </div>
     `;
 
@@ -941,12 +935,11 @@ function renderDriversTable(drivers, maxPts) {
                         </div>
                     </div>
                 </div>
-                <div class="mono text-xs text-[#A9B6C9]">
-                    ${d.qPoints} · <span class="accent">${d.sPoints}</span> · <span class="text-[#F1F5F9] font-semibold">${d.fPoints}</span>
-                </div>
-                <div class="mono text-xs text-center text-[#A9B6C9]">
-                    <span class="${d.wins ? 'text-[#34D399] font-bold' : ''}">${d.wins}</span> · ${d.podiums}
-                </div>
+                <div class="mono text-xs text-right text-[#A9B6C9]" title="Qualifying points">${d.qPoints}</div>
+                <div class="mono text-xs text-right text-[#A9B6C9]" title="Sprint points">${d.sPoints}</div>
+                <div class="mono text-xs text-right text-[#A9B6C9]" title="Feature points">${d.fPoints}</div>
+                <div class="mono text-xs text-right ${d.wins ? 'text-[#34D399] font-bold' : 'text-[#A9B6C9]'}" title="Feature wins">${d.wins}</div>
+                <div class="mono text-xs text-right text-[#A9B6C9]" title="Podiums">${d.podiums}</div>
                 <div class="flex items-center justify-end gap-1" title="Last 5 feature races">${d.last5Feature.map(r => positionBadge(r)).join('')}</div>
                 <div class="text-right">
                     <div class="f2-name text-xl tabular leading-none">${d.points}</div>
@@ -961,7 +954,7 @@ function renderDriversTable(drivers, maxPts) {
         const pct = Math.max(3, Math.round(d.points / maxPts * 100));
         return `
             <button type="button" data-nav="driver" data-param="${esc(d.id)}" style="--i:${i}"
-                class="w-full text-left panel interactive p-3.5 flex items-center justify-between gap-3 row-in">
+                class="w-full text-left cell-link px-3.5 py-3 flex items-center justify-between gap-3 border-t border-[#1E2E4A] first:border-t-0 row-in">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                     <span class="w-6 text-center f2-name text-lg tabular ${rankClass(pos)}">${pos}</span>
                     ${teamTag(d.team)}
@@ -986,7 +979,7 @@ function renderDriversTable(drivers, maxPts) {
 
     return `
         <div class="hidden md:block panel overflow-hidden">${head}${desktopRows}</div>
-        <div class="md:hidden space-y-2">${mobileRows}</div>
+        <div class="md:hidden panel overflow-hidden">${mobileRows}</div>
     `;
 }
 
@@ -1036,7 +1029,7 @@ function renderTeamsTable(teams, maxPts) {
         const pos = i + 1;
         const pct = Math.max(5, Math.round(t.points / maxPts * 100));
         return `
-            <div class="panel p-3.5 flex items-center justify-between gap-3 row-in" style="--i:${i}">
+            <div class="px-3.5 py-3 flex items-center justify-between gap-3 border-t border-[#1E2E4A] first:border-t-0 row-in" style="--i:${i}">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                     <span class="w-6 text-center f2-name text-lg tabular ${rankClass(pos)}">${pos}</span>
                     ${teamTag(t.name)}
@@ -1056,7 +1049,7 @@ function renderTeamsTable(teams, maxPts) {
 
     return `
         <div class="hidden md:block panel overflow-hidden">${head}${desktopRows}</div>
-        <div class="md:hidden space-y-2">${mobileRows}</div>
+        <div class="md:hidden panel overflow-hidden">${mobileRows}</div>
     `;
 }
 
@@ -1199,7 +1192,7 @@ function renderTeamsChart(teams) {
 
 // Gap to the winner (or pole), or the number of laps down
 function intervalText(result, leader, isQuali) {
-    if (!isFinished(result)) return `<span class="tag-bad">${esc(result.status)}</span>`;
+    if (!isFinished(result)) return `<span class="tag-bad" title="${esc(result.status)}">${esc(statusLabel(result.status))}</span>`;
     if (result === leader) {
         return `<span class="accent font-bold">${esc(isQuali ? result.best_lap_time : result.total_race_time)}</span>`;
     }
@@ -1332,7 +1325,7 @@ function renderWeekendView() {
         .join(' · ');
 
     const driverFooter = (result, text) => `
-        <div class="flex items-center gap-2 mt-2 min-w-0">${teamTag(result.team_name)}<span class="mono text-[11px] font-semibold text-[#A9B6C9] truncate">${esc(text)}</span></div>`;
+        <div class="flex items-center gap-2 mt-2 min-w-0">${teamTag(result.team_name)}<span class="mono text-[11px] font-semibold text-[#A9B6C9] truncate min-w-0">${esc(text)}</span></div>`;
 
     const finishers = results.filter(isFinished).length;
     const highlight = (label, result, value, valueClass, text) => result
@@ -1354,8 +1347,7 @@ function renderWeekendView() {
             <div class="speed-stripes p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
                 <div class="lg:col-span-8 space-y-4">
                     <div>
-                        <span class="chip">Round ${twoDigits(round.round)} of ${twoDigits(ROUNDS.length)}</span>
-                        <h1 class="text-4xl sm:text-6xl mt-2.5">${esc(round.name)}</h1>
+                        <h1 class="text-4xl sm:text-6xl">${esc(round.name)}</h1>
                         ${lapInfo ? `<p class="text-sm text-[#A9B6C9] mt-1.5">${lapInfo}</p>` : ''}
                     </div>
                     <div class="segmented grid-cols-3 max-w-md">
@@ -1417,7 +1409,6 @@ function renderDriverView() {
 
     const hero = `
         <div class="panel cut-dual speed-stripes p-5 sm:p-6 overflow-hidden" style="${heroBackground(d.color, true)}">
-            <div class="display-xl text-[120px] sm:text-[160px] text-white/[0.05] absolute right-4 -bottom-5 pointer-events-none select-none">#${d.number}</div>
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -1528,6 +1519,10 @@ function renderDriverView() {
             `;
         };
         duel = `
+            <div class="flex justify-between f2-name text-sm">
+                <span class="accent">${esc(d.short)}</span>
+                <span class="text-[#A9B6C9]">${esc(teammate.short)}</span>
+            </div>
             ${bar('Qualifying', count('qualifying'))}
             ${bar('Sprint', count('sprint'))}
             ${bar('Feature', count('race'))}
