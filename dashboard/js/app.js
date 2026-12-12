@@ -281,7 +281,7 @@ function buildStats(championship, rounds) {
 let ROUNDS = [];
 let STATS = null;
 
-const VIEWS = ['raceweek', 'championship', 'weekend', 'drivers', 'driver', 'h2h'];
+const VIEWS = ['raceweek', 'championship', 'weekend', 'drivers', 'driver', 'team', 'h2h'];
 
 const state = {
     view: 'raceweek',          // one of VIEWS; 'championship' is the Season page
@@ -293,6 +293,8 @@ const state = {
     weekendSlug: null,
     sessionTab: 'race',        // 'qualifying' | 'sprint' | 'race'
     driverId: null,
+    driversGroup: 'standings', // Drivers grid: 'standings' | 'teams'
+    teamId: null,              // team name on the team page
     h2hA: null,                // driver ids on the Head to Head page
     h2hB: null,
     h2hPicker: null            // null | 'a' | 'b': which side's picker is open
@@ -315,6 +317,7 @@ function navigate(view, param = null, param2 = null) {
         if (round) state.sessionTab = firstSessionWithResults(round);
     }
     if (view === 'driver' && param) state.driverId = param;
+    if (view === 'team' && param) state.teamId = param;
     if (view === 'raceweek' && param) state.raceweekSlug = param;
     if (view === 'championship' && param) state.seasonSlug = param;
     if (view === 'h2h') {
@@ -352,6 +355,10 @@ document.addEventListener('click', (event) => {
             state.pinnedSeries = null;
             render();
             break;
+        case 'drivers-group':
+            state.driversGroup = value;
+            render();
+            break;
         case 'season-round':
             state.seasonSlug = value;
             flipPending = true;
@@ -374,6 +381,12 @@ document.addEventListener('click', (event) => {
             const list = STATS.drivers;
             const i = list.findIndex(d => d.id === state.driverId);
             navigate('driver', list[(i + Number(value) + list.length) % list.length].id);
+            break;
+        }
+        case 'step-team': {
+            const list = STATS.teams;
+            const i = list.findIndex(t => t.id === state.teamId);
+            navigate('team', list[(i + Number(value) + list.length) % list.length].id);
             break;
         }
         case 'toggle-h2h':
@@ -430,8 +443,8 @@ document.addEventListener('keydown', (event) => {
 });
 
 function syncNavHighlight() {
-    // A weekend's full classification belongs under Race week, a driver profile under Drivers
-    const section = { weekend: 'raceweek', driver: 'drivers' }[state.view] ?? state.view;
+    // A weekend's full classification belongs under Race week, a driver profile under Drivers, a team under Season
+    const section = { weekend: 'raceweek', driver: 'drivers', team: 'championship' }[state.view] ?? state.view;
     document.querySelectorAll('[data-nav-item]').forEach(btn => {
         btn.classList.toggle('is-active', btn.dataset.navItem === section);
     });
@@ -526,12 +539,13 @@ function frMove(move, hasBefore) {
     return '<span class="fr-row__move is-flat" aria-label="No change">–</span>';
 }
 
-// One "what changed" item; links to the driver when there is one
-function frChange({ label, value, unit = '', valueClass = '', driver = null, detail = '' }) {
+// One "what changed" item; links to the driver when there is one.
+// secondary items are left out on small screens, where the list would otherwise get long.
+function frChange({ label, value, unit = '', valueClass = '', driver = null, detail = '', secondary = false }) {
     const tag = driver ? 'button' : 'div';
     const attrs = driver ? ` type="button" data-nav="driver" data-param="${esc(driver.id)}"` : '';
     return `
-        <${tag}${attrs} class="fr-change">
+        <${tag}${attrs} class="fr-change ${secondary ? 'hide-sm' : ''}">
             <span class="fr-kicker">${esc(label)}</span>
             <span class="fr-change__value ${valueClass}">${esc(value)}${unit ? `<small>${esc(unit)}</small>` : ''}</span>
             ${driver ? `<span class="fr-change__who">${frTeam(driver.team)}<span class="fr-ellipsis">${esc(frProse(driver.name))}</span></span>` : ''}
@@ -663,7 +677,7 @@ function renderRaceWeekView() {
         }));
         if (down) changes.push(frChange({
             label: 'Biggest drop', value: `P${down.row.pos}`, unit: `▼${-down.move}`, driver: down.row.d,
-            detail: `Down from P${posBefore.get(down.row.d.id)}`
+            detail: `Down from P${posBefore.get(down.row.d.id)}`, secondary: true
         }));
     }
     if (feature.length && quali.length) {
@@ -684,7 +698,7 @@ function renderRaceWeekView() {
     }));
     if (fastest) changes.push(frChange({
         label: 'Fastest lap', value: fastest.best_lap_time, valueClass: 'fr-fastest', driver: STATS.driverMap[fastest.driver_name],
-        detail: `In the ${mainLabel}`
+        detail: `In the ${mainLabel}`, secondary: true
     }));
 
     const changesSection = changes.length ? `
@@ -1087,6 +1101,51 @@ function renderSeasonView() {
                     ${summary}
                 </div>
             </div>
+            ${isDrivers ? renderSeasonLeaders(i) : ''}
+        </div>
+    `;
+}
+
+// Two short tables, both up to the selected round: who is in form, and who gains the most places on Sunday
+function renderSeasonLeaders(i) {
+    const from = Math.max(0, i - 2);
+    const form = STATS.drivers
+        .map(d => ({ d, parts: d.weekendPoints.slice(from, i + 1) }))
+        .map(x => ({ ...x, pts: x.parts.reduce((a, b) => a + b, 0) }))
+        .sort((a, b) => b.pts - a.pts || a.d.rank - b.d.rank)
+        .slice(0, 5);
+
+    // At least 3 feature races (or all of them early in the season), so one lucky race doesn't top the list
+    const minRaces = Math.min(3, i + 1);
+    const overtakers = STATS.drivers
+        .map(d => ({ d, gains: featureGains(d, i) }))
+        .filter(x => x.gains.length >= minRaces)
+        .map(x => ({ ...x, avg: x.gains.reduce((a, b) => a + b, 0) / x.gains.length }))
+        .sort((a, b) => b.avg - a.avg)
+        .slice(0, 5);
+
+    const row = (d, pos, value, detail) => `
+        <button type="button" class="fr-mini fr-mini--wide" style="--team:${d.color}" data-nav="driver" data-param="${esc(d.id)}">
+            <span class="fr-mini__pos">${pos}</span>
+            <span class="fr-mini__name">${esc(d.name)}</span>
+            <span class="fr-mini__detail">${esc(detail)}</span>
+            <span class="fr-mini__val">${esc(value)}</span>
+        </button>
+    `;
+    const rounds = from === i ? `R${twoDigits(ROUNDS[i].round)}` : `R${twoDigits(ROUNDS[from].round)}–R${twoDigits(ROUNDS[i].round)}`;
+
+    return `
+        <div class="fr-sessions">
+            <section>
+                ${frHead('In form', `<span class="fr-kicker">Points ${rounds}</span>`)}
+                ${form.map((x, k) => row(x.d, k + 1, `${x.pts} pts`, x.parts.map(p => `+${p}`).join(' '))).join('')}
+            </section>
+            <section>
+                ${frHead('Best overtakers', '<span class="fr-kicker">Avg places gained, feature</span>')}
+                ${overtakers.length
+                    ? overtakers.map((x, k) => row(x.d, k + 1, signed(x.avg), `${x.gains.length} races`)).join('')
+                    : frEmpty('Not enough feature races yet.')}
+            </section>
         </div>
     `;
 }
@@ -1150,7 +1209,7 @@ function renderSeasonTeams(i) {
         const drivers = t.drivers.map(d => `${esc(d.short)} ${d.pointsHistory[i] ?? 0}`).join(' · ');
         return `
             <li data-flip="${esc(t.id)}">
-                <div class="fr-tr fr-tr--teams" style="--team:${t.color}">
+                <button type="button" class="fr-tr fr-tr--teams" style="--team:${t.color}" data-nav="team" data-param="${esc(t.id)}">
                     <span class="fr-tr__pos">${pos}</span>
                     ${frMove(prev ? prev - pos : 0, hasBefore)}
                     <span class="fr-tr__main">
@@ -1160,7 +1219,7 @@ function renderSeasonTeams(i) {
                     <span class="fr-tr__cell ${gained ? '' : 'fr-muted'}">${gained ? `+${gained}` : '–'}</span>
                     <span class="fr-tr__pts">${pts}</span>
                     <span class="fr-tr__cell hide-sm fr-muted">${pos === 1 ? '' : `-${leaderPts - pts}`}</span>
-                </div>
+                </button>
             </li>
         `;
     }).join('');
@@ -1272,13 +1331,23 @@ function renderSeasonTeamsChart(i) {
 }
 
 // ============================================================================
-// 10. VIEW: DRIVERS (grid) and DRIVER (profile)
+// 10. VIEW: DRIVERS (grid), DRIVER (profile) and TEAM
 // ============================================================================
 
-function renderDriversView() {
-    if (!STATS.drivers.length) return frEmpty('No drivers yet.');
+// Places gained from qualifying to the feature finish, per classified feature race, up to round index i
+function featureGains(d, i) {
+    return d.roundDetails.slice(0, i + 1)
+        .filter(rd => rd.q && rd.f && isFinished(rd.f))
+        .map(rd => rd.q.position - rd.f.position);
+}
 
-    const cards = STATS.drivers.map(d => `
+function signed(value, decimals = 1) {
+    const text = value.toFixed(decimals);
+    return value > 0 ? `+${text}` : text;
+}
+
+function driverCard(d) {
+    return `
         <button type="button" class="fr-card" style="${frTeamVars(d.team)}" data-nav="driver" data-param="${esc(d.id)}">
             <span class="fr-card__top">
                 <span class="fr-card__num">${d.number}</span>
@@ -1293,7 +1362,28 @@ function renderDriversView() {
             </span>
             <span class="fr-card__form" title="Last 5 feature races">${d.last5Feature.map(r => frRes(r)).join('')}</span>
         </button>
-    `).join('');
+    `;
+}
+
+function renderDriversView() {
+    if (!STATS.drivers.length) return frEmpty('No drivers yet.');
+
+    const byTeam = state.driversGroup === 'teams';
+    const body = byTeam
+        ? `
+            <div class="fr-teamgroups">
+                ${STATS.teams.map(t => `
+                    <section class="fr-teamgroup">
+                        <button type="button" class="fr-teamgroup__head" style="--team:${t.color}" data-nav="team" data-param="${esc(t.id)}">
+                            ${frTeam(t.name)}<span class="fr-teamgroup__name">${esc(t.name)}</span>
+                            <span class="fr-teamgroup__meta">P${t.rank} · ${t.points} pts</span>
+                        </button>
+                        <div class="fr-cards fr-cards--team">${t.drivers.map(driverCard).join('')}</div>
+                    </section>
+                `).join('')}
+            </div>
+        `
+        : `<div class="fr-cards">${STATS.drivers.map(driverCard).join('')}</div>`;
 
     return `
         <div class="fr-stack">
@@ -1301,10 +1391,35 @@ function renderDriversView() {
                 <div>
                     <p class="fr-kicker">Season 2026 · ${STATS.drivers.length} drivers</p>
                     <h1 class="fr-title">Drivers</h1>
-                    <p class="fr-pagehead__meta">In championship order. The boxes are the last five feature races.</p>
+                    <p class="fr-pagehead__meta">${byTeam ? 'Grouped by team, in constructors order.' : 'In championship order.'} The boxes are the last five feature races.</p>
                 </div>
+                ${frTabs([['standings', 'Standings'], ['teams', 'By team']], state.driversGroup, 'drivers-group', { label: 'Group drivers' })}
             </header>
-            <div class="fr-cards">${cards}</div>
+            ${body}
+        </div>
+    `;
+}
+
+// Duel between two teammates. The second driver's side is grey, because both share the team colour.
+function teammateDuel(d, mate) {
+    const count = (key) => {
+        let win = 0, loss = 0;
+        for (const r of ROUNDS) {
+            const a = r.sessions[key].find(x => x.driver_name === d.id);
+            const b = r.sessions[key].find(x => x.driver_name === mate.id);
+            if (a && b) a.position < b.position ? win++ : loss++;
+        }
+        return [win, loss];
+    };
+    const grey = '#5A5A64';
+    const [qa, qb] = count('qualifying'), [sa, sb] = count('sprint'), [fa, fb] = count('race');
+    return `
+        <div class="fr-cmp">
+            ${frCmpNames(d.name, mate.name, d.color, grey)}
+            ${frCmpRow('Qualifying', qa, qb, d.color, grey)}
+            ${frCmpRow('Sprint', sa, sb, d.color, grey)}
+            ${frCmpRow('Feature', fa, fb, d.color, grey)}
+            ${frCmpRow('Points', d.points, mate.points, d.color, grey)}
         </div>
     `;
 }
@@ -1335,7 +1450,7 @@ function renderDriverView() {
         <header class="fr-profile" style="${frTeamVars(d.team)}">
             <span class="fr-profile__num" aria-hidden="true">${d.number}</span>
             <div class="fr-profile__main">
-                <p class="fr-kicker">${frTeam(d.team)} ${esc(d.team)} · #${d.number}</p>
+                <p class="fr-kicker">${frTeam(d.team)} <button type="button" class="fr-link" data-nav="team" data-param="${esc(d.team)}">${esc(d.team)}</button> · #${d.number}</p>
                 <h1 class="fr-title fr-profile__name">${esc(d.name)}</h1>
                 <p class="fr-profile__line">P${d.rank} in the championship${d.rank === 1 ? '' : `, ${leaderPts - d.points} points behind the leader`}</p>
             </div>
@@ -1364,6 +1479,10 @@ function renderDriverView() {
         </section>
     `;
 
+    // Racecraft: average places gained from qualifying to the feature finish
+    const gains = featureGains(d, ROUNDS.length - 1);
+    const avgGain = gains.length ? gains.reduce((a, b) => a + b, 0) / gains.length : null;
+
     const facts = [
         ['Gap to leader', d.rank === 1 ? 'Leader' : `-${leaderPts - d.points}`],
         ['Gap ahead', d.rank === 1 ? '-' : `-${abovePts - d.points}`],
@@ -1374,7 +1493,7 @@ function renderDriverView() {
         ['Best finish', d.bestFinish < 99 ? `P${d.bestFinish}` : '-'],
         ['DNFs', d.dnfs, d.dnfs > 0 ? 'fr-loss' : ''],
         ['Avg finish', average(d.allFinishes)],
-        ['Avg sprint', average(d.sprintFinishes)],
+        ['Places gained (feature)', avgGain === null ? '-' : signed(avgGain), avgGain > 0 ? 'fr-gain' : avgGain < 0 ? 'fr-loss' : ''],
         ['Avg feature', average(d.featureFinishes)],
         ['Weekends scored', d.weekendPoints.filter(p => p > 0).length]
     ].map(([label, value, cls = '']) => frFact({ label, value, valueClass: cls }));
@@ -1397,31 +1516,8 @@ function renderDriverView() {
         </div>
     `;
 
-    // Teammate duel: the teammate's side is grey, because both share the team colour
     const teammate = list.find(x => x.team === d.team && x.id !== d.id);
-    let duel = frEmpty(`No teammate found in ${d.team}.`);
-    if (teammate) {
-        const count = (key) => {
-            let win = 0, loss = 0;
-            for (const r of ROUNDS) {
-                const a = r.sessions[key].find(x => x.driver_name === d.id);
-                const b = r.sessions[key].find(x => x.driver_name === teammate.id);
-                if (a && b) a.position < b.position ? win++ : loss++;
-            }
-            return [win, loss];
-        };
-        const grey = '#5A5A64';
-        const [qa, qb] = count('qualifying'), [sa, sb] = count('sprint'), [fa, fb] = count('race');
-        duel = `
-            <div class="fr-cmp">
-                ${frCmpNames(d.name, teammate.name, d.color, grey)}
-                ${frCmpRow('Qualifying', qa, qb, d.color, grey)}
-                ${frCmpRow('Sprint', sa, sb, d.color, grey)}
-                ${frCmpRow('Feature', fa, fb, d.color, grey)}
-                ${frCmpRow('Points', d.points, teammate.points, d.color, grey)}
-            </div>
-        `;
-    }
+    const duel = teammate ? teammateDuel(d, teammate) : frEmpty(`No teammate found in ${d.team}.`);
     const duelLink = teammate
         ? `<button type="button" class="fr-link" data-nav="h2h" data-param="${esc(d.id)}" data-param2="${esc(teammate.id)}">Full head to head →</button>`
         : '';
@@ -1441,6 +1537,114 @@ function renderDriverView() {
                     ${duel}
                 </section>
             </div>
+        </div>
+    `;
+}
+
+// Team page: both drivers, the team's points over the season and the duel between them
+function renderTeamView() {
+    if (!STATS.teams.length) return frEmpty('No teams yet.');
+
+    const t = STATS.teams.find(x => x.id === state.teamId) ?? STATS.teams[0];
+    state.teamId = t.id;
+    const list = STATS.teams;
+    const idx = list.indexOf(t);
+    const prev = list[(idx - 1 + list.length) % list.length];
+    const next = list[(idx + 1) % list.length];
+    const leaderPts = list[0].points;
+
+    const nav = `
+        <div class="fr-subnav">
+            <button type="button" class="fr-link" data-nav="championship">← Season standings</button>
+            <span class="fr-subnav__step">
+                <button type="button" class="fr-button" data-action="step-team" data-value="-1" aria-label="Previous team: ${esc(prev.name)}">← ${esc(prev.code)}</button>
+                <button type="button" class="fr-button" data-action="step-team" data-value="1" aria-label="Next team: ${esc(next.name)}">${esc(next.code)} →</button>
+            </span>
+        </div>
+    `;
+
+    const hero = `
+        <header class="fr-profile" style="${frTeamVars(t.name)}">
+            <span class="fr-profile__num" aria-hidden="true">P${t.rank}</span>
+            <div class="fr-profile__main">
+                <p class="fr-kicker">${frTeam(t.name)} Constructors' championship</p>
+                <h1 class="fr-title fr-profile__name">${esc(t.name)}</h1>
+                <p class="fr-profile__line">${t.wins} ${t.wins === 1 ? 'win' : 'wins'} · ${t.podiums} podiums · ${t.poles} poles${t.rank === 1 ? '' : ` · ${leaderPts - t.points} points behind the leader`}</p>
+            </div>
+            <div class="fr-profile__pts"><span>${t.points}</span><small>points</small></div>
+        </header>
+    `;
+
+    // Points over the season: the team in its colour, the drivers in white and grey
+    const W = 440, H = 240, padL = 30, padR = 40, padT = 12, padB = 22;
+    const { plotH, getX, xLabels } = chartFrame(W, H, padL, padR, padT, padB);
+    const last = ROUNDS.length - 1;
+    const maxPts = Math.max(10, ...t.pointsHistory) * 1.08;
+    const getY = (p) => padT + plotH - (p / maxPts) * plotH;
+    const series = [
+        { id: t.id, code: t.code, color: t.color, history: t.pointsHistory, dashed: false },
+        ...t.drivers.slice(0, 2).map((d, k) => ({ id: d.id, code: d.short, color: k === 0 ? FR_TEXT : FR_MUTED, history: d.pointsHistory, dashed: k === 1 }))
+    ];
+    const labels = spreadLabels(series.map(s => ({ s, y: getY(s.history[last] ?? 0) + 3 })), 11, padT + 4, padT + plotH + 3);
+    const lines = series.map(s => chartSeries({
+        id: s.id, label: s.code, color: s.color, dashed: s.dashed,
+        points: s.history.map((p, k) => `${getX(k).toFixed(1)},${getY(p).toFixed(1)}`).join(' '),
+        endX: getX(last), endY: getY(s.history[last] ?? 0),
+        labelY: labels.find(l => l.s === s).y,
+        code: s.code, small: false, pinned: false, interactive: false
+    })).join('');
+    const chart = `
+        <section>
+            ${frHead('Points', `<span class="fr-legend">${series.map(s => `<span><span class="fr-swatch" style="background:${s.color}"></span>${esc(s.code)}</span>`).join('')}</span>`)}
+            <div class="fr-chart">
+                <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Points per round for ${esc(t.name)} and its drivers">
+                    ${yGridLines(maxPts, getY, padL, W - padR)}${xLabels}${lines}
+                </svg>
+            </div>
+        </section>
+    `;
+
+    const [d1, d2] = t.drivers;
+    const duel = d1 && d2 ? `
+        <section>
+            ${frHead('Teammate duel', `<button type="button" class="fr-link" data-nav="h2h" data-param="${esc(d1.id)}" data-param2="${esc(d2.id)}">Full head to head →</button>`)}
+            ${teammateDuel(d1, d2)}
+        </section>
+    ` : '';
+
+    // Per round: each driver's points and the team total
+    const cols = `grid-template-columns: 34px minmax(0, 1fr) repeat(${t.drivers.length}, 52px) 56px`;
+    const rows = ROUNDS.map((r, k) => `
+        <div class="fr-tr fr-tr--teamround" style="${cols}" data-nav="raceweek" data-param="${esc(r.slug)}" role="link" tabindex="0">
+            <span class="fr-tr__num">R${twoDigits(r.round)}</span>
+            <span class="fr-tr__name">${esc(r.name)}</span>
+            ${t.drivers.map(d => `<span class="fr-tr__cell ${d.weekendPoints[k] ? '' : 'fr-muted'}">${d.weekendPoints[k] ? `+${d.weekendPoints[k]}` : '–'}</span>`).join('')}
+            <span class="fr-tr__cell fr-strong">${t.weekendPoints[k] ? `+${t.weekendPoints[k]}` : '–'}</span>
+        </div>
+    `).join('');
+    const table = `
+        <section>
+            ${frHead('Round by round')}
+            <div class="fr-table">
+                <div class="fr-tr fr-tr--head fr-tr--teamround" style="${cols}" aria-hidden="true">
+                    <span>Rnd</span><span>Weekend</span>
+                    ${t.drivers.map(d => `<span class="is-right">${esc(d.short)}</span>`).join('')}
+                    <span class="is-right">Team</span>
+                </div>
+                ${rows}
+            </div>
+        </section>
+    `;
+
+    return `
+        <div class="fr-stack">
+            <div>${nav}${hero}</div>
+            <div class="fr-cards fr-cards--team">${t.drivers.map(driverCard).join('')}</div>
+            <div class="fr-split">
+                ${chart}
+                ${duel || '<span></span>'}
+            </div>
+            ${table}
         </div>
     `;
 }
@@ -1564,7 +1768,60 @@ function renderWeekendView() {
                 ${frHead(`${sessionLabel(state.sessionTab)} classification`, results.length ? `<span class="fr-kicker">${finishers} of ${results.length} classified</span>` : '')}
                 ${results.length ? table : frEmpty('No classification for this session.')}
             </section>
+            ${isQuali ? '' : renderStrategies(results, gainOf)}
         </div>
+    `;
+}
+
+// Tyre strategies in a race: drivers grouped by the order of compounds they ran (e.g. Hard › Soft),
+// with how that group finished. Only finishers count for the averages.
+function renderStrategies(results, gainOf) {
+    const groups = new Map();
+    for (const r of results) {
+        if (!r.tyre_stints?.length) continue;
+        const key = r.tyre_stints.map(st => st.compound).join(' › ');
+        if (!groups.has(key)) groups.set(key, { key, stints: r.tyre_stints, drivers: [], finishes: [], gains: [], stops: [] });
+        const g = groups.get(key);
+        g.drivers.push(r);
+        if (isFinished(r)) {
+            g.finishes.push(r.position);
+            const gain = gainOf(r);
+            if (gain !== null) g.gains.push(gain);
+        }
+        if (r.tyre_stints.length > 1) g.stops.push(r.tyre_stints[0].end_lap);
+    }
+    if (!groups.size) return '';
+
+    const avg = (list) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
+    const list = [...groups.values()]
+        .map(g => ({ ...g, avgFinish: avg(g.finishes), avgGain: avg(g.gains), avgStop: avg(g.stops), best: g.drivers.reduce((b, r) => (!b || r.position < b.position ? r : b), null) }))
+        .sort((a, b) => (a.avgFinish ?? 99) - (b.avgFinish ?? 99));
+
+    const rows = list.map(g => `
+        <div class="fr-tr fr-tr--strategy">
+            <span class="fr-tr__line">${g.stints.map(st => tyreIcon(st.compound, 20)).join('<span class="fr-tyres__sep" aria-hidden="true">›</span>')}<span class="fr-strategy__name hide-sm">${esc(g.key)}</span></span>
+            <span class="fr-tr__cell">${g.drivers.length}</span>
+            <span class="fr-tr__cell">${g.avgFinish === null ? '-' : `P${g.avgFinish.toFixed(1)}`}</span>
+            <span class="fr-tr__cell hide-sm ${g.avgGain > 0 ? 'fr-gain' : g.avgGain < 0 ? 'fr-loss' : ''}">${g.avgGain === null ? '-' : signed(g.avgGain)}</span>
+            <span class="fr-tr__cell hide-sm">${g.avgStop === null ? '–' : `L${g.avgStop.toFixed(1)}`}</span>
+            <button type="button" class="fr-strategy__best hide-sm" data-nav="driver" data-param="${esc(g.best.driver_name)}">
+                <span class="fr-res ${g.best.position === 1 && isFinished(g.best) ? 'is-p1' : ''}">P${g.best.position}</span>
+                <span class="fr-ellipsis">${esc(g.best.driver_name)}</span>
+            </button>
+        </div>
+    `).join('');
+
+    return `
+        <section>
+            ${frHead('Tyre strategies', `<span class="fr-kicker">${list.length} ${list.length === 1 ? 'strategy' : 'strategies'}</span>`)}
+            <div class="fr-table">
+                <div class="fr-tr fr-tr--strategy fr-tr--head" aria-hidden="true">
+                    <span>Strategy</span><span class="is-right">Drivers</span><span class="is-right">Avg finish</span>
+                    <span class="is-right hide-sm">Places gained</span><span class="is-right hide-sm">Avg stop</span><span class="hide-sm">Best</span>
+                </div>
+                ${rows}
+            </div>
+        </section>
     `;
 }
 
@@ -1836,6 +2093,7 @@ function render() {
         weekend: renderWeekendView,
         drivers: renderDriversView,
         driver: renderDriverView,
+        team: renderTeamView,
         h2h: renderHeadToHeadView
     };
     viewport.innerHTML = (views[state.view] ?? renderRaceWeekView)();
@@ -1846,6 +2104,7 @@ function render() {
         : state.view === 'championship' ? [state.seasonSlug]
         : state.view === 'weekend' ? [state.weekendSlug]
         : state.view === 'driver' ? [state.driverId]
+        : state.view === 'team' ? [state.teamId]
         : state.view === 'h2h' ? [state.h2hA, state.h2hB]
         : [];
     const hashTail = hashParams.filter(Boolean).map(p => '/' + encodeURIComponent(p)).join('');
