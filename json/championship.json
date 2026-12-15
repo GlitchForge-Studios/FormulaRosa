@@ -15,25 +15,25 @@
     "driver_number": 1,
     "driver_name": "FORNAROLI",
     "team_name": "Invicta Racing",
-    "points": 178
+    "points": 196
   },
   {
     "driver_number": 7,
     "driver_name": "BROWNING",
     "team_name": "Hitech Pulse-Eight",
-    "points": 143
-  },
-  {
-    "driver_number": 4,
-    "driver_name": "LINDBLAD",
-    "team_name": "Campos Racing",
-    "points": 134
+    "points": 158
   },
   {
     "driver_number": 17,
     "driver_name": "DUNNE",
     "team_name": "Rodin Motorsport",
-    "points": 126
+    "points": 151
+  },
+  {
+    "driver_number": 4,
+    "driver_name": "LINDBLAD",
+    "team_name": "Campos Racing",
+    "points": 146
   },
   {
     "driver_number": 5,
@@ -45,25 +45,25 @@
     "driver_number": 11,
     "driver_name": "CRAWFORD",
     "team_name": "DAMS Lucas Oil",
-    "points": 89
+    "points": 99
   },
   {
     "driver_number": 3,
     "driver_name": "MARTÍ",
     "team_name": "Campos Racing",
-    "points": 79
+    "points": 80
+  },
+  {
+    "driver_number": 20,
+    "driver_name": "DÜRKSEN",
+    "team_name": "AIX Racing",
+    "points": 78
   },
   {
     "driver_number": 14,
     "driver_name": "MARTINS",
     "team_name": "ART Grand Prix",
     "points": 74
-  },
-  {
-    "driver_number": 20,
-    "driver_name": "DÜRKSEN",
-    "team_name": "AIX Racing",
-    "points": 72
   },
   {
     "driver_number": 6,
@@ -87,7 +87,13 @@
     "driver_number": 16,
     "driver_name": "CORDEEL",
     "team_name": "Rodin Motorsport",
-    "points": 46
+    "points": 50
+  },
+  {
+    "driver_number": 8,
+    "driver_name": "BEGANOVIC",
+    "team_name": "Hitech Pulse-Eight",
+    "points": 29
   },
   {
     "driver_number": 12,
@@ -96,28 +102,22 @@
     "points": 29
   },
   {
-    "driver_number": 8,
-    "driver_name": "BEGANOVIC",
-    "team_name": "Hitech Pulse-Eight",
-    "points": 27
-  },
-  {
     "driver_number": 15,
     "driver_name": "MIYATA",
     "team_name": "ART Grand Prix",
     "points": 26
   },
   {
+    "driver_number": 2,
+    "driver_name": "STANĚK",
+    "team_name": "Invicta Racing",
+    "points": 23
+  },
+  {
     "driver_number": 21,
     "driver_name": "SHIELDS",
     "team_name": "AIX Racing",
     "points": 18
-  },
-  {
-    "driver_number": 2,
-    "driver_name": "STANĚK",
-    "team_name": "Invicta Racing",
-    "points": 15
   },
   {
     "driver_number": 23,
