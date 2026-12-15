@@ -50,5 +50,9 @@
   {
     "track_name": "Spa",
     "file": "spa.json"
+  },
+  {
+    "track_name": "Hungaroring",
+    "file": "hungaroring.json"
   }
 ]
