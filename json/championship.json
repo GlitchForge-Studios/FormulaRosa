@@ -3,43 +3,43 @@
     "driver_number": 9,
     "driver_name": "Borninkhof",
     "team_name": "PREMA Racing",
-    "points": 336
+    "points": 361
   },
   {
     "driver_number": 24,
     "driver_name": "Sebastiaan",
     "team_name": "Van Amersfoort Racing",
-    "points": 308
+    "points": 309
   },
   {
     "driver_number": 1,
     "driver_name": "FORNAROLI",
     "team_name": "Invicta Racing",
-    "points": 170
-  },
-  {
-    "driver_number": 4,
-    "driver_name": "LINDBLAD",
-    "team_name": "Campos Racing",
-    "points": 131
+    "points": 178
   },
   {
     "driver_number": 7,
     "driver_name": "BROWNING",
     "team_name": "Hitech Pulse-Eight",
-    "points": 128
+    "points": 141
+  },
+  {
+    "driver_number": 4,
+    "driver_name": "LINDBLAD",
+    "team_name": "Campos Racing",
+    "points": 133
   },
   {
     "driver_number": 17,
     "driver_name": "DUNNE",
     "team_name": "Rodin Motorsport",
-    "points": 108
+    "points": 123
   },
   {
     "driver_number": 5,
     "driver_name": "NityeSky",
     "team_name": "MP Motorsport",
-    "points": 93
+    "points": 103
   },
   {
     "driver_number": 11,
@@ -69,7 +69,7 @@
     "driver_number": 6,
     "driver_name": "VERSCHOOR",
     "team_name": "MP Motorsport",
-    "points": 67
+    "points": 71
   },
   {
     "driver_number": 25,
@@ -84,16 +84,16 @@
     "points": 55
   },
   {
+    "driver_number": 16,
+    "driver_name": "CORDEEL",
+    "team_name": "Rodin Motorsport",
+    "points": 46
+  },
+  {
     "driver_number": 12,
     "driver_name": "MAINI",
     "team_name": "DAMS Lucas Oil",
     "points": 29
-  },
-  {
-    "driver_number": 16,
-    "driver_name": "CORDEEL",
-    "team_name": "Rodin Motorsport",
-    "points": 28
   },
   {
     "driver_number": 8,
@@ -111,7 +111,7 @@
     "driver_number": 21,
     "driver_name": "SHIELDS",
     "team_name": "AIX Racing",
-    "points": 12
+    "points": 18
   },
   {
     "driver_number": 2,
