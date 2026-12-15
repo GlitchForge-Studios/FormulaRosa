@@ -54,5 +54,9 @@
   {
     "track_name": "Hungaroring",
     "file": "hungaroring.json"
+  },
+  {
+    "track_name": "Zandvoort",
+    "file": "zandvoort.json"
   }
 ]
