@@ -66,5 +66,9 @@
   {
     "track_name": "Baku",
     "file": "baku.json"
+  },
+  {
+    "track_name": "Singapore",
+    "file": "singapore.json"
   }
 ]
