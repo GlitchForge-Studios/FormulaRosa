@@ -765,5 +765,472 @@
       ]
     }
   ],
-  "race": []
+  "race": [
+    {
+      "position": 1,
+      "race_number": 4,
+      "driver_name": "LINDBLAD",
+      "team_name": "Campos Racing",
+      "num_laps": 10,
+      "total_race_time": "20:07.339",
+      "best_lap_time": "1:53.462",
+      "points": 25,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "race_number": 7,
+      "driver_name": "BROWNING",
+      "team_name": "Hitech Pulse-Eight",
+      "num_laps": 10,
+      "total_race_time": "20:07.783",
+      "best_lap_time": "1:52.952",
+      "points": 19,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 3,
+      "race_number": 17,
+      "driver_name": "DUNNE",
+      "team_name": "Rodin Motorsport",
+      "num_laps": 10,
+      "total_race_time": "20:12.434",
+      "best_lap_time": "1:53.440",
+      "points": 15,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "race_number": 6,
+      "driver_name": "VERSCHOOR",
+      "team_name": "MP Motorsport",
+      "num_laps": 10,
+      "total_race_time": "20:17.148",
+      "best_lap_time": "1:53.774",
+      "points": 12,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "race_number": 11,
+      "driver_name": "CRAWFORD",
+      "team_name": "DAMS Lucas Oil",
+      "num_laps": 10,
+      "total_race_time": "20:17.494",
+      "best_lap_time": "1:53.884",
+      "points": 10,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "race_number": 1,
+      "driver_name": "FORNAROLI",
+      "team_name": "Invicta Racing",
+      "num_laps": 10,
+      "total_race_time": "20:17.818",
+      "best_lap_time": "1:53.326",
+      "points": 8,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 7,
+      "race_number": 8,
+      "driver_name": "BEGANOVIC",
+      "team_name": "Hitech Pulse-Eight",
+      "num_laps": 10,
+      "total_race_time": "20:26.071",
+      "best_lap_time": "1:53.976",
+      "points": 6,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 8,
+      "race_number": 3,
+      "driver_name": "MARTÍ",
+      "team_name": "Campos Racing",
+      "num_laps": 10,
+      "total_race_time": "20:26.185",
+      "best_lap_time": "1:53.629",
+      "points": 4,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 9,
+      "race_number": 23,
+      "driver_name": "ESTERSON",
+      "team_name": "Trident",
+      "num_laps": 10,
+      "total_race_time": "20:27.664",
+      "best_lap_time": "1:54.028",
+      "points": 2,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 10,
+      "race_number": 21,
+      "driver_name": "SHIELDS",
+      "team_name": "AIX Racing",
+      "num_laps": 10,
+      "total_race_time": "20:28.062",
+      "best_lap_time": "1:53.656",
+      "points": 1,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "race_number": 15,
+      "driver_name": "MIYATA",
+      "team_name": "ART Grand Prix",
+      "num_laps": 10,
+      "total_race_time": "20:37.595",
+      "best_lap_time": "1:54.227",
+      "points": 0,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 12,
+      "race_number": 10,
+      "driver_name": "MINÌ",
+      "team_name": "PREMA Racing",
+      "num_laps": 10,
+      "total_race_time": "20:51.418",
+      "best_lap_time": "1:54.011",
+      "points": 0,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 13,
+      "race_number": 12,
+      "driver_name": "MAINI",
+      "team_name": "DAMS Lucas Oil",
+      "num_laps": 10,
+      "total_race_time": "20:51.702",
+      "best_lap_time": "1:53.968",
+      "points": 0,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 14,
+      "race_number": 9,
+      "driver_name": "Borninkhof",
+      "team_name": "PREMA Racing",
+      "num_laps": 10,
+      "total_race_time": "21:00.982",
+      "best_lap_time": "1:53.978",
+      "points": 0,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Soft",
+          "end_lap": 3
+        },
+        {
+          "compound": "Super Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 15,
+      "race_number": 20,
+      "driver_name": "DÜRKSEN",
+      "team_name": "AIX Racing",
+      "num_laps": 10,
+      "total_race_time": "21:17.597",
+      "best_lap_time": "1:55.201",
+      "points": 0,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 3
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 16,
+      "race_number": 16,
+      "driver_name": "CORDEEL",
+      "team_name": "Rodin Motorsport",
+      "num_laps": 10,
+      "total_race_time": "21:18.999",
+      "best_lap_time": "1:54.403",
+      "points": 0,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 0
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 7
+        },
+        {
+          "compound": "Super Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 17,
+      "race_number": 22,
+      "driver_name": "MEGUETOUNIF",
+      "team_name": "Trident",
+      "num_laps": 10,
+      "total_race_time": "21:47.529",
+      "best_lap_time": "1:54.959",
+      "points": 0,
+      "status": "finished",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 1
+        },
+        {
+          "compound": "Super Soft",
+          "end_lap": 5
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 10
+        }
+      ]
+    },
+    {
+      "position": 18,
+      "race_number": 14,
+      "driver_name": "MARTINS",
+      "team_name": "ART Grand Prix",
+      "num_laps": 7,
+      "total_race_time": "15:45.322",
+      "best_lap_time": "1:53.920",
+      "points": 0,
+      "status": "didnotfinish",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 7
+        }
+      ]
+    },
+    {
+      "position": 19,
+      "race_number": 25,
+      "driver_name": "VILLAGÓMEZ",
+      "team_name": "Van Amersfoort Racing",
+      "num_laps": 5,
+      "total_race_time": "13:05.484",
+      "best_lap_time": "1:59.142",
+      "points": 0,
+      "status": "didnotfinish",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 5
+        }
+      ]
+    },
+    {
+      "position": 20,
+      "race_number": 2,
+      "driver_name": "STANĚK",
+      "team_name": "Invicta Racing",
+      "num_laps": 4,
+      "total_race_time": "10:41.931",
+      "best_lap_time": "1:53.818",
+      "points": 0,
+      "status": "didnotfinish",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 4
+        }
+      ]
+    },
+    {
+      "position": 21,
+      "race_number": 5,
+      "driver_name": "NityeSky",
+      "team_name": "MP Motorsport",
+      "num_laps": 4,
+      "total_race_time": "13:01.518",
+      "best_lap_time": "2:00.195",
+      "points": 0,
+      "status": "didnotfinish",
+      "tyre_stints": [
+        {
+          "compound": "Soft",
+          "end_lap": 0
+        },
+        {
+          "compound": "Super Soft",
+          "end_lap": 3
+        },
+        {
+          "compound": "Soft",
+          "end_lap": 4
+        }
+      ]
+    },
+    {
+      "position": 22,
+      "race_number": 24,
+      "driver_name": "Sebastiaan",
+      "team_name": "Van Amersfoort Racing",
+      "num_laps": 2,
+      "total_race_time": "6:16.552",
+      "best_lap_time": "2:17.925",
+      "points": 0,
+      "status": "didnotfinish",
+      "tyre_stints": [
+        {
+          "compound": "Super Soft",
+          "end_lap": 2
+        }
+      ]
+    }
+  ]
 }

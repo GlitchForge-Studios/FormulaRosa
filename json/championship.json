@@ -15,31 +15,31 @@
     "driver_number": 1,
     "driver_name": "FORNAROLI",
     "team_name": "Invicta Racing",
-    "points": 219
+    "points": 227
   },
   {
     "driver_number": 7,
     "driver_name": "BROWNING",
     "team_name": "Hitech Pulse-Eight",
-    "points": 187
+    "points": 206
   },
   {
     "driver_number": 17,
     "driver_name": "DUNNE",
     "team_name": "Rodin Motorsport",
-    "points": 172
+    "points": 187
   },
   {
     "driver_number": 4,
     "driver_name": "LINDBLAD",
     "team_name": "Campos Racing",
-    "points": 148
+    "points": 173
   },
   {
     "driver_number": 11,
     "driver_name": "CRAWFORD",
     "team_name": "DAMS Lucas Oil",
-    "points": 120
+    "points": 130
   },
   {
     "driver_number": 5,
@@ -51,19 +51,19 @@
     "driver_number": 6,
     "driver_name": "VERSCHOOR",
     "team_name": "MP Motorsport",
-    "points": 90
+    "points": 102
+  },
+  {
+    "driver_number": 3,
+    "driver_name": "MARTÍ",
+    "team_name": "Campos Racing",
+    "points": 86
   },
   {
     "driver_number": 14,
     "driver_name": "MARTINS",
     "team_name": "ART Grand Prix",
     "points": 84
-  },
-  {
-    "driver_number": 3,
-    "driver_name": "MARTÍ",
-    "team_name": "Campos Racing",
-    "points": 82
   },
   {
     "driver_number": 20,
@@ -99,7 +99,7 @@
     "driver_number": 8,
     "driver_name": "BEGANOVIC",
     "team_name": "Hitech Pulse-Eight",
-    "points": 34
+    "points": 40
   },
   {
     "driver_number": 12,
@@ -117,13 +117,13 @@
     "driver_number": 21,
     "driver_name": "SHIELDS",
     "team_name": "AIX Racing",
-    "points": 20
+    "points": 21
   },
   {
     "driver_number": 23,
     "driver_name": "ESTERSON",
     "team_name": "Trident",
-    "points": 9
+    "points": 11
   },
   {
     "driver_number": 10,
