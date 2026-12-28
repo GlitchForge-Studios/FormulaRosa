@@ -9,13 +9,13 @@
     "driver_number": 24,
     "driver_name": "Sebastiaan",
     "team_name": "Van Amersfoort Racing",
-    "points": 322
+    "points": 333
   },
   {
     "driver_number": 1,
     "driver_name": "FORNAROLI",
     "team_name": "Invicta Racing",
-    "points": 196
+    "points": 201
   },
   {
     "driver_number": 7,
@@ -27,7 +27,7 @@
     "driver_number": 17,
     "driver_name": "DUNNE",
     "team_name": "Rodin Motorsport",
-    "points": 151
+    "points": 154
   },
   {
     "driver_number": 4,
@@ -45,13 +45,19 @@
     "driver_number": 11,
     "driver_name": "CRAWFORD",
     "team_name": "DAMS Lucas Oil",
-    "points": 99
+    "points": 100
   },
   {
     "driver_number": 3,
     "driver_name": "MARTÍ",
     "team_name": "Campos Racing",
     "points": 80
+  },
+  {
+    "driver_number": 6,
+    "driver_name": "VERSCHOOR",
+    "team_name": "MP Motorsport",
+    "points": 79
   },
   {
     "driver_number": 20,
@@ -66,16 +72,10 @@
     "points": 74
   },
   {
-    "driver_number": 6,
-    "driver_name": "VERSCHOOR",
-    "team_name": "MP Motorsport",
-    "points": 71
-  },
-  {
     "driver_number": 25,
     "driver_name": "VILLAGÓMEZ",
     "team_name": "Van Amersfoort Racing",
-    "points": 67
+    "points": 71
   },
   {
     "driver_number": 22,
@@ -87,7 +87,13 @@
     "driver_number": 16,
     "driver_name": "CORDEEL",
     "team_name": "Rodin Motorsport",
-    "points": 50
+    "points": 52
+  },
+  {
+    "driver_number": 15,
+    "driver_name": "MIYATA",
+    "team_name": "ART Grand Prix",
+    "points": 32
   },
   {
     "driver_number": 8,
@@ -100,12 +106,6 @@
     "driver_name": "MAINI",
     "team_name": "DAMS Lucas Oil",
     "points": 29
-  },
-  {
-    "driver_number": 15,
-    "driver_name": "MIYATA",
-    "team_name": "ART Grand Prix",
-    "points": 26
   },
   {
     "driver_number": 2,
