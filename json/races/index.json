@@ -74,5 +74,9 @@
   {
     "track_name": "Texas",
     "file": "texas.json"
+  },
+  {
+    "track_name": "Mexico",
+    "file": "mexico.json"
   }
 ]
