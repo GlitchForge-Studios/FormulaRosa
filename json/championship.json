@@ -3,7 +3,7 @@
     "driver_number": 9,
     "driver_name": "Borninkhof",
     "team_name": "PREMA Racing",
-    "points": 477
+    "points": 485
   },
   {
     "driver_number": 24,
@@ -15,13 +15,13 @@
     "driver_number": 1,
     "driver_name": "FORNAROLI",
     "team_name": "Invicta Racing",
-    "points": 279
+    "points": 289
   },
   {
     "driver_number": 7,
     "driver_name": "BROWNING",
     "team_name": "Hitech Pulse-Eight",
-    "points": 258
+    "points": 262
   },
   {
     "driver_number": 17,
@@ -33,7 +33,7 @@
     "driver_number": 4,
     "driver_name": "LINDBLAD",
     "team_name": "Campos Racing",
-    "points": 198
+    "points": 204
   },
   {
     "driver_number": 11,
@@ -51,7 +51,7 @@
     "driver_number": 6,
     "driver_name": "VERSCHOOR",
     "team_name": "MP Motorsport",
-    "points": 123
+    "points": 126
   },
   {
     "driver_number": 3,
@@ -81,7 +81,7 @@
     "driver_number": 25,
     "driver_name": "VILLAGÓMEZ",
     "team_name": "Van Amersfoort Racing",
-    "points": 87
+    "points": 89
   },
   {
     "driver_number": 22,
@@ -108,16 +108,16 @@
     "points": 40
   },
   {
-    "driver_number": 2,
-    "driver_name": "STANĚK",
-    "team_name": "Invicta Racing",
-    "points": 24
-  },
-  {
     "driver_number": 23,
     "driver_name": "ESTERSON",
     "team_name": "Trident",
-    "points": 24
+    "points": 29
+  },
+  {
+    "driver_number": 2,
+    "driver_name": "STANĚK",
+    "team_name": "Invicta Racing",
+    "points": 25
   },
   {
     "driver_number": 21,
