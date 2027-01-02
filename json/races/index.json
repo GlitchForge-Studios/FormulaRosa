@@ -82,5 +82,9 @@
   {
     "track_name": "Brazil",
     "file": "brazil.json"
+  },
+  {
+    "track_name": "Las Vegas",
+    "file": "las vegas.json"
   }
 ]
