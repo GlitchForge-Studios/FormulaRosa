@@ -86,5 +86,9 @@
   {
     "track_name": "Las Vegas",
     "file": "las vegas.json"
+  },
+  {
+    "track_name": "Losail",
+    "file": "losail.json"
   }
 ]
