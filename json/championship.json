@@ -3,13 +3,13 @@
     "driver_number": 9,
     "driver_name": "Borninkhof",
     "team_name": "PREMA Racing",
-    "points": 485
+    "points": 500
   },
   {
     "driver_number": 24,
     "driver_name": "Sebastiaan",
     "team_name": "Van Amersfoort Racing",
-    "points": 424
+    "points": 450
   },
   {
     "driver_number": 1,
@@ -18,16 +18,16 @@
     "points": 289
   },
   {
+    "driver_number": 17,
+    "driver_name": "DUNNE",
+    "team_name": "Rodin Motorsport",
+    "points": 263
+  },
+  {
     "driver_number": 7,
     "driver_name": "BROWNING",
     "team_name": "Hitech Pulse-Eight",
     "points": 262
-  },
-  {
-    "driver_number": 17,
-    "driver_name": "DUNNE",
-    "team_name": "Rodin Motorsport",
-    "points": 245
   },
   {
     "driver_number": 4,
@@ -39,7 +39,7 @@
     "driver_number": 11,
     "driver_name": "CRAWFORD",
     "team_name": "DAMS Lucas Oil",
-    "points": 134
+    "points": 146
   },
   {
     "driver_number": 5,
@@ -57,7 +57,7 @@
     "driver_number": 3,
     "driver_name": "MARTÍ",
     "team_name": "Campos Racing",
-    "points": 119
+    "points": 123
   },
   {
     "driver_number": 20,
@@ -69,18 +69,18 @@
     "driver_number": 14,
     "driver_name": "MARTINS",
     "team_name": "ART Grand Prix",
-    "points": 90
-  },
-  {
-    "driver_number": 16,
-    "driver_name": "CORDEEL",
-    "team_name": "Rodin Motorsport",
-    "points": 89
+    "points": 100
   },
   {
     "driver_number": 25,
     "driver_name": "VILLAGÓMEZ",
     "team_name": "Van Amersfoort Racing",
+    "points": 95
+  },
+  {
+    "driver_number": 16,
+    "driver_name": "CORDEEL",
+    "team_name": "Rodin Motorsport",
     "points": 89
   },
   {
@@ -105,19 +105,19 @@
     "driver_number": 12,
     "driver_name": "MAINI",
     "team_name": "DAMS Lucas Oil",
-    "points": 40
+    "points": 42
   },
   {
     "driver_number": 23,
     "driver_name": "ESTERSON",
     "team_name": "Trident",
-    "points": 29
+    "points": 37
   },
   {
     "driver_number": 2,
     "driver_name": "STANĚK",
     "team_name": "Invicta Racing",
-    "points": 25
+    "points": 26
   },
   {
     "driver_number": 21,
